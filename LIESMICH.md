@@ -25,18 +25,24 @@ Vor dem Einsatz in `index.html` den PIN ändern (ganz oben im Block `DATEN`, Zei
 
 Ab dann immer das Symbol auf dem Home-Bildschirm benutzen. Die App funktioniert auch ohne Internet.
 
-## 3. Abgabe
+## 3. Ablauf für Lernende
 
-Lernende tippen auf «Word-Datei für die Lehrperson» und geben die Datei über Teams, OneDrive, Mail oder «In Dateien sichern» ab.
-Die Word-Datei enthält alle Einträge: vorne eine Übersicht, danach die Protokolle im Stil der Papiervorlage.
+1. **Plan:** Easy Mode (Satzanfänge, Beispiele) oder Hard Mode (gleiche Fragen ohne Hilfe) wählen. Ziel, Wieso und geschätzte Minuten eintragen.
+2. **Planung anpassen** (freiwillig, am selben Tag, bis die Reflexion abgeschlossen ist): Der erste Plan bleibt stehen, die Anpassung erscheint blau mit Uhrzeit und Begründung.
+3. **Reflexion:** gebrauchte Minuten, Ziel erreicht?, Gründe antippen und in einem eigenen Satz erklären, Vorsatz.
+4. **Schlussseite:** alles nochmals lesen, Selbstkontrolle, abschliessen. Danach ist der Eintrag gesperrt und die Übersicht erscheint.
+5. **Abgabe:** «Word-Datei erstellen» und die Datei über Teams, OneDrive oder Mail abgeben.
+
+Texte, Satzanfänge, Gründe und Checkliste stehen oben in `index.html` im Block `DATEN`.
 
 ## 4. Für Lehrpersonen
 
 - **Einfach lesen:** Word-Datei öffnen. Mehr braucht es nicht.
+- **Direktlink:** Adresse mit `?ansicht=lehrer` am Schluss öffnet gleich den Bereich für die Lehrperson.
 - **Prüfen und Klassenübersicht:** App öffnen → «Für die Lehrperson» → PIN → Word-Dateien hineinziehen.
   Die App zeigt, ob im Word nachträglich Text verändert wurde, und stellt die Originaleinträge dar.
 - **Einträge verloren** (neues iPad, App gelöscht): Auf dem iPad der Lernenden «Für die Lehrperson» → «Dieses Gerät» → «Word-Datei einlesen».
 
 ## Änderungen an der App
 
-`index.html` im Repository ersetzen. Die iPads übernehmen die neue Version beim übernächsten Öffnen; die Einträge bleiben erhalten.
+`index.html` im Repository ersetzen. Die iPads übernehmen die neue Version spätestens beim zweiten Öffnen; die Einträge bleiben erhalten.

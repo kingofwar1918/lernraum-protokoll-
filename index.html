@@ -73,6 +73,33 @@ textarea{min-height:110px;resize:vertical}
 .wahl small{font-weight:400;color:var(--gedaempft);font-size:.82rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .chip{min-height:42px;padding:6px 12px;border-radius:99px;font-size:.92rem;background:var(--ziel-hell)}
+.hard .nur-easy{display:none}
+.modus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.dreier{grid-template-columns:repeat(3,1fr)}
+.chip.grund{background:#fff;text-align:left}
+.chip[aria-pressed=true]{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.minuten{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.minuten input{width:100px;text-align:center}
+.hinweis{color:var(--gedaempft);font-size:.92rem;margin:0 0 6px}
+details.beispiele{margin:8px 0;border:1px solid var(--rand);border-radius:10px;padding:2px 12px}
+.klappe>div>.feldname{display:none}
+#uebersicht li,.meldung{overflow-wrap:anywhere}
+details.beispiele summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--akzent)}
+.beispiel{border-left:4px solid var(--akzent-hell);padding:4px 10px;margin:8px 0}
+.block{border-top:1px solid var(--rand);margin-top:20px;padding-top:4px}
+.anpassung{background:#e3eefb;color:#174f8f;border-left:5px solid #1f5fa8;padding:8px 12px;border-radius:6px;margin:8px 0 2px;overflow-wrap:anywhere}
+.anpassung b{display:block}
+.anpassung .txt{white-space:pre-wrap}
+.marke.info2{background:#e3eefb;color:#174f8f}
+.haken{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.haken input{width:28px;height:28px;flex:0 0 auto}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.kachel{border:1px solid var(--rand);border-radius:10px;padding:10px 12px}
+.kachel b{display:block;font-size:1.25rem}
+.balken{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 8px;align-items:center;margin:6px 0;font-size:.95rem}
+.balken i{display:block;height:8px;border-radius:4px;background:var(--ziel);grid-column:1}
+.balken.nein i{background:#e59a7c}
+.balken span:nth-child(2){text-align:right;font-weight:600}
 .zaehler{font-size:.85rem;color:var(--gedaempft);text-align:right}
 .smileys{display:flex;gap:12px;flex-wrap:wrap}
 .smiley{flex-direction:column;min-width:110px;padding:10px 12px;gap:4px}
@@ -80,6 +107,7 @@ textarea{min-height:110px;resize:vertical}
 .smiley[aria-pressed=true]{border:2px solid var(--akzent);background:var(--refl-hell);font-weight:650}
 .smiley[aria-pressed=true] svg{filter:none;opacity:1}
 .svg{display:inline-flex;vertical-align:middle}
+.protokoll .txt,.zitat{overflow-wrap:anywhere}
 .zitat{background:var(--ziel-hell);border-left:5px solid var(--ziel);padding:10px 14px;
        border-radius:6px;white-space:pre-wrap}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
@@ -137,7 +165,7 @@ th{background:#f0f3ee;white-space:nowrap}
   .huelle,body.breit .huelle{max-width:none;padding:0}
   .tabelle-huelle{overflow:visible}
   .protokoll{margin-bottom:10px}
-  .protokoll .k,.marke,.r{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .protokoll .k,.marke,.r,.anpassung,.balken i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -174,8 +202,6 @@ const DATEN = {
 
   nachfristMinuten: 60,            // so lange nach Ende des Zeitfensters gilt ein Eintrag als pünktlich
   mindestMinutenBisReflexion: 20,  // Reflexion früher als das nach dem Ziel → Hinweis
-  mindestZeichenZiel: 15,          // Mindestlänge «Ich plane heute …»
-  mindestZeichenAendern: 3,        // Mindestlänge «Was muss ich ändern?» («Nichts.» geht)
   erinnerungNachTagen: 7,          // Erinnerung an die Abgabe-Datei nach so vielen Tagen
 
   // Beschriftungen wie auf der Papiervorlage
@@ -183,18 +209,105 @@ const DATEN = {
     zielTitel: "Zielsetzung (Beginn der Lektionen)",
     planen: "Ich plane heute …",
     reflexionTitel: "Reflexion (Ende der Lektionen)",
+    weil: "Ich arbeite daran, weil …",
+    zeit: "Zeit",
+    anpassung: "Planung angepasst",
+    erreicht: "Ziel erreicht?",
+    gelungen: "Das ist mir gelungen: was und wieso",
+    nichtGelungen: "Das ist mir nicht gelungen: was und wieso",
     zufrieden: "Zufrieden?",
     aendern: "Was muss ich ändern?",
     bemerkungen: "Bemerkungen"
   },
 
-  // Satzanfänge als Tipp-Hilfe beim Ziel (eine Zeile pro Satzanfang)
-  satzanfaenge: [
-    "Ich arbeite an ",
-    "Ich mache fertig: ",
-    "Ich übe ",
-    "Ich lerne für ",
-    "Ich brauche Hilfe bei "
+  // Easy Mode zeigt Satzanfänge, Tipps und Beispiele. Hard Mode zeigt dieselben Fragen ohne Hilfe.
+  modi: {
+    easy: { name: "Easy Mode", info: "mit Satzanfängen und Beispielen" },
+    hard: { name: "Hard Mode", info: "freier Text, ohne Satzanfänge" }
+  },
+
+  // Zeit: Schnellwahl in Minuten. Abweichungen bis zeitToleranz gelten als «wie geplant».
+  minutenWahl: [20, 30, 45, 60, 90],
+  maxMinuten: 300,
+  zeitToleranz: 5,
+
+  // Textfelder. Satzanfänge: Steht «…» mitten im Satz, wird es beim Antippen markiert
+  // und beim Schreiben ersetzt. min = Mindestlänge in Zeichen (0 = freiwillig).
+  felder: {
+    ziel: {
+      frage: "Ich plane heute …", min: 15,
+      hilfe: "Nenne Fach, Auftrag und wie weit du kommen willst.",
+      satzanfaenge: ["Ich arbeite an ", "Ich mache fertig: ", "Ich übe ", "Ich lerne für ", "Ich brauche Hilfe bei "],
+      beispiele: ["Ich arbeite an den Matheaufgaben auf Seite 34. Ich will die Aufgaben 1 bis 5 lösen und korrigieren.",
+                  "Ich lerne für die Französischprüfung. Am Schluss kann ich die Wörter von Unité 3 auswendig."]
+    },
+    weil: {
+      frage: "Wieso arbeitest du daran?", min: 10,
+      hilfe: "Ein Satz genügt.",
+      satzanfaenge: ["Ich arbeite daran, weil ", "Das ist wichtig für mich, weil ", "Ich beginne damit, weil "],
+      beispiele: ["Ich arbeite daran, weil wir am Freitag eine Prüfung haben.",
+                  "Ich beginne damit, weil ich bei diesem Thema noch unsicher bin."]
+    },
+    anpassung: {
+      frage: "So sieht mein Plan jetzt aus", min: 10,
+      hilfe: "Dein erster Plan bleibt stehen. Schreibe nur auf, was sich ändert.",
+      satzanfaenge: ["Neu arbeite ich an ", "Ich mache nur noch ", "Zusätzlich mache ich ", "Ich verschiebe … auf das nächste Mal."],
+      beispiele: ["Ich mache nur noch die Aufgaben 1 bis 3. Die Aufgaben 4 und 5 verschiebe ich auf Donnerstag."]
+    },
+    anpassungGrund: {
+      frage: "Wieso änderst du den Plan?", min: 10,
+      hilfe: "",
+      satzanfaenge: ["Ich ändere den Plan, weil ", "Es dauert länger, weil ", "Ich bin schneller fertig, weil "],
+      beispiele: ["Es dauert länger, weil ich die Theorie zuerst nochmals lesen musste."]
+    },
+    zeitGrund: {
+      frage: "Wieso hat es länger oder kürzer gedauert? (freiwillig)", min: 0,
+      hilfe: "",
+      satzanfaenge: ["Ich brauchte länger, weil ", "Ich war schneller, weil "],
+      beispiele: ["Ich brauchte länger, weil ich zwei Aufgaben nochmals lösen musste."]
+    },
+    gelungen: {
+      frage: "Was genau ist dir gelungen und wieso?", min: 20,
+      hilfe: "Beschreibe es in einem eigenen Satz mit «weil».",
+      satzanfaenge: ["Gut geschafft habe ich …, weil ", "Ich habe mein Ziel erreicht, weil ", "Ich bin zufrieden mit …, weil ", "Geholfen hat mir, dass "],
+      beispiele: ["Gut geschafft habe ich die Einleitung, weil ich zuerst Stichworte gemacht habe.",
+                  "Ich habe mein Ziel erreicht, weil ich das Handy weggelegt habe."]
+    },
+    nichtGelungen: {
+      frage: "Was genau ist dir nicht gelungen und wieso?", min: 20,
+      hilfe: "Beschreibe es in einem eigenen Satz mit «weil».",
+      satzanfaenge: ["Ich habe … nicht erreicht, weil ", "Nicht geschafft habe ich …, weil ", "Ich hatte Mühe mit …, weil ", "Ich bin nicht fertig geworden mit …, weil "],
+      beispiele: ["Ich habe mein Ziel nicht erreicht, weil ich den Auftrag nicht sorgfältig gelesen habe und neu beginnen musste.",
+                  "Ich hatte Mühe mit den Brüchen, weil ich das Kürzen noch nicht sicher kann."]
+    },
+    aendern: {
+      frage: "Was muss ich ändern?", min: 3,
+      hilfe: "Was machst du beim nächsten Mal anders?",
+      satzanfaenge: ["Nächstes Mal ", "Ich nehme mir vor, ", "Ich achte mehr auf ", "Ich frage früher nach, wenn ", "Ich plane mehr Zeit ein, um "],
+      beispiele: ["Nächstes Mal lese ich den Auftrag zweimal, bevor ich beginne.",
+                  "Ich plane mehr Zeit ein, um am Schluss alles zu korrigieren."]
+    }
+  },
+
+  // Gründe zum Antippen (mehrere möglich). Danach folgt immer ein eigener Satz.
+  gruende: {
+    gelungen: ["konzentriert gearbeitet", "Auftrag genau gelesen", "Zeit gut eingeteilt", "Schritt für Schritt gearbeitet",
+               "rechtzeitig nachgefragt", "Thema gut verstanden", "gut zusammengearbeitet", "anderer Grund"],
+    nichtGelungen: ["Auftrag nicht sorgfältig gelesen", "Details nicht beachtet", "Zeit falsch eingeschätzt", "zu viel vorgenommen",
+                    "abgelenkt", "Thema noch nicht verstanden", "zu spät nachgefragt", "Material hat gefehlt", "anderer Grund"]
+  },
+
+  // Ziel erreicht? Werte 1–3 sind fest: 1 = ja, 2 = teilweise, 3 = nein
+  erreicht: [
+    { wert: 1, text: "ja", zeichen: "✓" },
+    { wert: 2, text: "teilweise", zeichen: "½" },
+    { wert: 3, text: "nein", zeichen: "✗" }
+  ],
+
+  // Selbstkontrolle auf der Schlussseite
+  checkliste: [
+    "Meine Gründe sind genau und stimmen.",
+    "Meine Sätze sind vollständig und verständlich."
   ],
 
   // Zufriedenheit: Werte 1–3 sind fest mit den Smiley-Grafiken verbunden.
@@ -212,6 +325,7 @@ const DATEN = {
 
 const APP_KENNUNG = "Lernraum-Protokoll";
 const SCHLUESSEL = "lernraumProtokoll.v1";
+const ENTWURF_SCHLUESSEL = "lernraumProtokoll.entwurf.v1";
 const LEHRER_SCHLUESSEL = "lernraumProtokoll.lehrerAuswertung.v1";
 const DOCX_TYP = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /* iPadOS meldet sich als «Macintosh» – erkennbar am Touchscreen */
@@ -346,7 +460,7 @@ function nachZeit(a, b) {
   if (a.datum !== b.datum) return a.datum < b.datum ? -1 : 1;
   return zfIndex(a.zeitfenster) - zfIndex(b.zeitfenster);
 }
-function kuerzen(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+function kuerzen(t, n) { t = String(t || ""); const z = Array.from(t); return z.length > n ? z.slice(0, n - 1).join("") + "…" : t; }
 
 function neueId() {
   const b = new Uint8Array(8);
@@ -371,6 +485,7 @@ function herunterladen(dateiname, inhalt, typ) {
 }
 function csvHerunterladen(dateiname, zeilen) {
   const zelle = f => {
+    if (typeof f === "number") return String(f);
     let s = String(f == null ? "" : f);
     if (/^([=+@]|-(?!\s))/.test(s)) s = "'" + s;   // keine Formeln in Excel einschleusen
     return `"${s.replace(/"/g, '""')}"`;
@@ -584,7 +699,7 @@ function wordText(xml) {
 
 function wordDokumentXml(profil, eintraege, exportiert) {
   const liste = eintraege.slice().sort(nachZeit);
-  const grau = "666666", orange = "8A4B00", voll = 9638, halb = 4819;
+  const grau = "666666", orange = "8A4B00", blau = "174F8F", voll = 9638, halb = 4819;
   const zufr = e => DATEN.zufriedenheit.find(z => z.wert === e.zufrieden);
   const warnAnzahl = liste.reduce((n, e) => n + warnungen(e, eintraege).length, 0);
   const K = [];
@@ -600,9 +715,25 @@ function wordDokumentXml(profil, eintraege, exportiert) {
 
   // Übersicht
   K.push(W.p(W.run("Übersicht"), { stil: "berschrift1" }));
+  const aw = auswertung(liste);
+  if (aw.fertig) {
+    const zeileW = (t, inhalt) => K.push(W.p([W.run(t + ": ", { b: true }), W.run(inhalt)], { nach: 40 }));
+    const top = l => l.length ? l.map(([t, n]) => `${t} (${n}×)`).join(", ") : "keine Angaben";
+    zeileW("Ziel erreicht", DATEN.erreicht.map((x, i) => `${x.text} ${aw.erreicht[i]}×`).join(", "));
+    if (aw.zeitAnzahl) zeileW("Zeit", `geplant ${aw.geplant} Min., gebraucht ${aw.gebraucht} Min. ${zeitSatz(aw, false)}`);
+    zeileW("Das hilft", top(aw.gelungen));
+    zeileW("Das bremst", top(aw.nichtGelungen));
+    zeileW("Zufriedenheit", DATEN.zufriedenheit.map(x => `${x.emoji} ${liste.filter(y => y.zufrieden === x.wert).length}×`).join("  "));
+    const vs = vorsaetzeAus(liste);
+    if (vs.length) {
+      K.push(W.p(W.run("Letzte Vorsätze:", { b: true }), { nach: 40 }));
+      vs.forEach(x => K.push(W.p(W.run(`${datumCH(x.datum)}: ${x.aendern}`), { nach: 40 })));
+    }
+    K.push(W.p(W.run(""), { nach: 60 }));
+  }
   if (liste.length) {
-    const sp = [1450, 1200, 4038, 1450, 1500];
-    const kopf = W.zeile(["Datum", "Zeitfenster", DATEN.texte.planen.replace(/\s*…$/, ""), "Zufrieden", "Hinweise"]
+    const sp = [1250, 1200, 2638, 1150, 1050, 1150, 1200];
+    const kopf = W.zeile(["Datum", "Zeitfenster", DATEN.texte.planen.replace(/\s*…$/, ""), "Minuten", "Erreicht", "Zufrieden", "Hinweise"]
       .map((t, i) => W.zelle(W.p(W.run(t, { b: true, groesse: 18 })), { breite: sp[i], farbe: "E7ECE3" })), { kopf: true });
     const zeilen = liste.map(e => {
       const z = zufr(e), h = warnungen(e, eintraege).map(x => x.kurz);
@@ -610,9 +741,11 @@ function wordDokumentXml(profil, eintraege, exportiert) {
         W.zelle(W.p(W.run(datumCH(e.datum), { groesse: 18 })), { breite: sp[0] }),
         W.zelle(W.p(W.run(zfName(e.zeitfenster), { groesse: 18 })), { breite: sp[1] }),
         W.zelle(W.p(W.run(kuerzen(String(e.ziel).replace(/\s+/g, " "), 90), { groesse: 18 })), { breite: sp[2] }),
-        W.zelle(W.p(W.run(z ? `${z.emoji} ${z.text}` : "–", { groesse: 18 })), { breite: sp[3] }),
+        W.zelle([W.p(W.run(`Plan: ${planMinutenAktuell(e) || "–"}`, { groesse: 18 })), W.p(W.run(`Ist: ${e.istMinuten || "–"}`, { groesse: 18 }))], { breite: sp[3] }),
+        W.zelle(W.p(W.run(erreichtText(e.erreicht), { groesse: 18 })), { breite: sp[4] }),
+        W.zelle(W.p(W.run(z ? `${z.emoji} ${z.text}` : "–", { groesse: 18 })), { breite: sp[5] }),
         W.zelle(W.p(W.run(h.length ? h.join(", ") : "–", { groesse: 16, farbe: h.length ? orange : grau })),
-          { breite: sp[4], farbe: h.length ? "FDE6C8" : null })
+          { breite: sp[6], farbe: h.length ? "FDE6C8" : null })
       ]);
     });
     K.push(W.tabelle(sp, [kopf, ...zeilen]));
@@ -624,26 +757,43 @@ function wordDokumentXml(profil, eintraege, exportiert) {
   if (liste.length) K.push(W.p(W.run("Protokolle"), { stil: "berschrift1", umbruch: true }));
   const z = { zusammen: true };
   const lbl = t => W.p(W.run(t, { farbe: grau, groesse: 17 }), z);
-  const stempel = t => W.p(W.run(`erfasst: ${zeitCH(t)}`, { farbe: grau, groesse: 16 }), z);
+  const stempel = (t, zusatz) => W.p(W.run(`erfasst: ${zeitCH(t)}` + (zusatz ? ` · ${zusatz}` : ""), { farbe: grau, groesse: 16 }), z);
   liste.forEach(e => {
     const zeilen = [];
     zeilen.push(W.zeile([W.zelle(W.p(W.run(DATEN.texte.zielTitel, { b: true }), z), { breite: voll, span: 2, farbe: "92D050" })]));
     zeilen.push(W.zeile([
       W.zelle(W.p([W.run("Datum: ", { b: true }), W.run(datumLang(e.datum))], z), { breite: halb }),
       W.zelle(W.p([W.run("Zeitfenster: ", { b: true }), W.run(zfName(e.zeitfenster))], z), { breite: halb })]));
-    zeilen.push(W.zeile([W.zelle([lbl(DATEN.texte.planen), W.p(W.run(e.ziel), z), stempel(e.zielErfasst)], { breite: voll, span: 2 })]));
+    zeilen.push(W.zeile([W.zelle([lbl(DATEN.texte.planen), W.p(W.run(e.ziel), z),
+      ...(e.weil ? [lbl(DATEN.texte.weil), W.p(W.run(e.weil), z)] : []),
+      ...(e.planMinuten ? [lbl("Geplante Zeit"), W.p(W.run(`${e.planMinuten} Min.`), z)] : []),
+      stempel(e.zielErfasst, modusName(e.planModus))], { breite: voll, span: 2 })]));
+    (e.anpassungen || []).forEach(a => zeilen.push(W.zeile([W.zelle([
+      W.p(W.run(`${DATEN.texte.anpassung} (${zeitCH(a.erfasst)})`, { b: true, farbe: blau, groesse: 18 }), z),
+      W.p(W.run(a.text, { farbe: blau }), z),
+      ...(a.grund ? [W.p(W.run(`Wieso: ${a.grund}`, { farbe: blau }), z)] : []),
+      ...(a.minuten ? [W.p(W.run(`Neue Zeit: ${a.minuten} Min.`, { farbe: blau }), z)] : [])], { breite: voll, span: 2, farbe: "E3EEFB" })])));
     zeilen.push(W.zeile([W.zelle(W.p(W.run(DATEN.texte.reflexionTitel, { b: true }), z), { breite: voll, span: 2, farbe: "F6C5AC" })]));
     if (e.reflexionErfasst) {
       const zf = zufr(e);
-      zeilen.push(W.zeile([
-        W.zelle([lbl(DATEN.texte.zufrieden), W.p(W.run(zf ? `${zf.emoji} ${zf.text}` : "–", { b: true }), z)], { breite: halb }),
-        W.zelle([lbl(DATEN.texte.aendern), W.p(W.run(e.aendern || "–"), z)], { breite: halb })]));
-      zeilen.push(W.zeile([W.zelle([lbl(DATEN.texte.bemerkungen), W.p(W.run(e.bemerkungen || "–"), z),
-        stempel(e.reflexionErfasst)], { breite: voll, span: 2 })]));
+      const ganz = inhalt => zeilen.push(W.zeile([W.zelle(inhalt, { breite: voll, span: 2 })]));
+      const zufrZelle = W.zelle([lbl(DATEN.texte.zufrieden), W.p(W.run(zf ? `${zf.emoji} ${zf.text}` : "–", { b: true }), z)], { breite: halb });
+      const aendernInhalt = [lbl(DATEN.texte.aendern), W.p(W.run(e.aendern || "–"), z)];
+      if (e.istMinuten) ganz([lbl(DATEN.texte.zeit), W.p(W.run(zeitText(e)), z), ...(e.zeitGrund ? [W.p(W.run(e.zeitGrund), z)] : [])]);
+      zeilen.push(W.zeile(e.erreicht
+        ? [W.zelle([lbl(DATEN.texte.erreicht), W.p(W.run(erreichtText(e.erreicht), { b: true }), z)], { breite: halb }), zufrZelle]
+        : [zufrZelle, W.zelle(aendernInhalt, { breite: halb })]));
+      [["gelungen", e.gelungenGruende, e.gelungen], ["nichtGelungen", e.nichtGelungenGruende, e.nichtGelungen]].forEach(([k, gr, satz]) => {
+        const [g, t] = grundTeile(gr, satz);
+        if (g || t) ganz([lbl(DATEN.texte[k]), ...(g ? [W.p(W.run(g, { b: true }), z)] : []), ...(t ? [W.p(W.run(t), z)] : [])]);
+      });
+      if (e.erreicht) ganz(aendernInhalt);
+      ganz([lbl(DATEN.texte.bemerkungen), W.p(W.run(e.bemerkungen || "–"), z), stempel(e.reflexionErfasst,
+        [modusName(e.reflModus), typeof e.check === "number" ? `Selbstkontrolle: ${e.check} von ${DATEN.checkliste.length}` : ""].filter(Boolean).join(" · "))]);
     } else {
       zeilen.push(W.zeile([W.zelle(W.p(W.run("Noch nicht ausgefüllt.", { farbe: grau }), z), { breite: voll, span: 2 })]));
     }
-    const h = hinweiseFuer(e, eintraege);
+    const h = hinweiseFuer(e, eintraege).filter(x => x.code !== "angepasst");   // Anpassung steht schon blau
     if (h.length) zeilen.push(W.zeile([W.zelle(W.p([W.run("Hinweise: ", { b: true, groesse: 17, farbe: orange }),
       W.run(h.map(x => x.text).join(" · "), { groesse: 17, farbe: orange })], z), { breite: voll, span: 2, farbe: "FDE6C8" })]));
     // letzte Zeile nicht an das Folgende binden, sonst hängen alle Tabellen aneinander
@@ -792,24 +942,114 @@ const Zustand = {
   ansicht: "liste",
   importBericht: null,
   browserOk: false,
-  abgabeLaeuft: false
+  teilenLaeuft: false
 };
 
 function eintraegeAm(tag) { return stand.eintraege.filter(e => e.datum === tag); }
 function offeneEintraege() { return stand.eintraege.filter(e => !e.reflexionErfasst).sort(nachZeit); }
-function ohneSatzanfaenge(text) {
+/* Was bleibt übrig, wenn man alle vorgegebenen Satzanfänge wegnimmt? */
+function ohneSatzanfaenge(text, anfaenge) {
   let rest = text;
-  DATEN.satzanfaenge.forEach(s => { rest = rest.split(s.trim()).join(" "); });
+  anfaenge.flatMap(s => s.split("…")).map(s => s.trim()).filter(s => s.length > 3)
+    .sort((a, b) => b.length - a.length).forEach(s => { rest = rest.split(s).join(" "); });
   return rest.replace(/[\s.…:!?,;-]/g, "");
+}
+/* Fehlertext oder null */
+function feldFehler(name, text) {
+  const f = DATEN.felder[name], t = text.trim();
+  if (!t && !f.min) return null;
+  if (t.length < f.min) return `«${f.frage.replace(/ …$/, "")}»: Schreibe etwas mehr (mindestens ${f.min} Zeichen).`;
+  if (f.satzanfaenge.some(s => s.includes("…") && t.includes(s.trim())))
+    return `«${f.frage.replace(/ …$/, "")}»: Ersetze die drei Punkte (…) durch deine eigenen Wörter.`;
+  if (ohneSatzanfaenge(t, f.satzanfaenge).length < 2)
+    return `«${f.frage.replace(/ …$/, "")}»: Schreibe den angefangenen Satz fertig.`;
+  return null;
+}
+
+/* Entwürfe: iPadOS beendet Home-Bildschirm-Apps im Hintergrund. Angefangene Texte
+   werden darum laufend gesichert, getrennt von den fertigen Einträgen. */
+const Entwurf = {
+  lies(art) { return (Speicher.lies(ENTWURF_SCHLUESSEL, {}) || {})[art] || {}; },
+  schreib(art, werte) {
+    const alle = Speicher.lies(ENTWURF_SCHLUESSEL, {}) || {};
+    alle[art] = werte;
+    if (!Speicher.schreib(ENTWURF_SCHLUESSEL, alle)) $("#warnung").replaceChildren(el("div", { class: "meldung fehler" },
+      "Der Speicher ist voll. Dein Entwurf wird nicht gesichert. Melde dich bei deiner Lehrperson."));
+  },
+  weg(art) {
+    const alle = Speicher.lies(ENTWURF_SCHLUESSEL, {}) || {};
+    delete alle[art]; Speicher.schreib(ENTWURF_SCHLUESSEL, alle);
+  }
+};
+
+function nEintraege(n) { return n === 1 ? "1 Eintrag" : `${n} Einträge`; }
+/* Zeit: massgebend ist die letzte Fassung des Plans */
+function planMinutenAktuell(e) {
+  const a = (e.anpassungen || []).filter(x => x.minuten);
+  return a.length ? a[a.length - 1].minuten : (e.planMinuten || null);
+}
+function zeitDiff(e) {
+  const p = planMinutenAktuell(e);
+  return p && e.istMinuten ? e.istMinuten - p : null;
+}
+function diffText(d) {
+  if (d === null) return "";
+  if (Math.abs(d) <= DATEN.zeitToleranz) return "wie geplant";
+  return d > 0 ? `${d} Min. länger als geplant` : `${-d} Min. kürzer als geplant`;
+}
+function zeitText(e) {
+  const p = planMinutenAktuell(e), teile = [];
+  if (p) teile.push(e.planMinuten && p !== e.planMinuten ? `geplant ${e.planMinuten} Min., angepasst auf ${p} Min.` : `geplant ${p} Min.`);
+  if (e.istMinuten) teile.push(`gebraucht ${e.istMinuten} Min.`);
+  const d = diffText(zeitDiff(e));
+  return teile.join(" · ") + (d ? ` (${d})` : "");
+}
+function modusName(m) { return m && DATEN.modi[m] ? DATEN.modi[m].name : ""; }
+function erreichtText(w) { const x = DATEN.erreicht.find(y => y.wert === w); return x ? `${x.zeichen} ${x.text}` : "–"; }
+/* Gründe + eigener Satz als [Text der Gründe, Satz] */
+function grundTeile(gruende, satz) { return [(gruende || []).join(" · "), satz || ""]; }
+
+function vorsaetzeAus(liste) {
+  return liste.filter(e => e.reflexionErfasst && e.aendern && !/^\W*nichts\W*$/i.test(e.aendern)).sort(nachZeit).reverse().slice(0, 3);
+}
+/* Zahlen für die Übersicht (Lernende, Lehrperson, Word) */
+function auswertung(liste) {
+  const fertig = liste.filter(e => e.reflexionErfasst);
+  const zeit = fertig.filter(e => zeitDiff(e) !== null);
+  const zaehle = feld => {
+    const n = {};
+    fertig.forEach(e => (e[feld] || []).forEach(g => { n[g] = (n[g] || 0) + 1; }));
+    return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  };
+  const schnitt = zeit.length ? Math.round(zeit.reduce((x, e) => x + zeitDiff(e), 0) / zeit.length) : null;
+  return {
+    anzahl: liste.length, fertig: fertig.length,
+    erreicht: DATEN.erreicht.map(z => fertig.filter(e => e.erreicht === z.wert).length),
+    geplant: zeit.reduce((x, e) => x + planMinutenAktuell(e), 0),
+    gebraucht: zeit.reduce((x, e) => x + e.istMinuten, 0),
+    zeitAnzahl: zeit.length, schnitt,
+    angepasst: liste.reduce((n, e) => n + (e.anpassungen || []).length, 0),
+    gelungen: zaehle("gelungenGruende"), nichtGelungen: zaehle("nichtGelungenGruende")
+  };
 }
 function eintragBereinigen(roh) {
   if (!roh || typeof roh !== "object") return null;
   const t = v => typeof v === "string" ? v : "";
   if (!t(roh.id) || !/^\d{4}-\d{2}-\d{2}$/.test(t(roh.datum))) return null;
   const werte = DATEN.zufriedenheit.map(z => z.wert);
+  const zahl = v => Number.isFinite(v) && v >= 0 && v <= 1000 ? Math.round(v) : null;
+  const texte = v => Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, 12) : [];
   return {
     id: t(roh.id), datum: t(roh.datum), zeitfenster: t(roh.zeitfenster),
     ziel: t(roh.ziel), zielErfasst: t(roh.zielErfasst),
+    weil: t(roh.weil), planMinuten: zahl(roh.planMinuten), planModus: t(roh.planModus),
+    anpassungen: (Array.isArray(roh.anpassungen) ? roh.anpassungen : []).filter(a => a && typeof a === "object")
+      .map(a => ({ text: t(a.text), grund: t(a.grund), minuten: zahl(a.minuten), erfasst: t(a.erfasst) })),
+    istMinuten: zahl(roh.istMinuten), zeitGrund: t(roh.zeitGrund),
+    erreicht: DATEN.erreicht.some(x => x.wert === roh.erreicht) ? roh.erreicht : null,
+    gelungen: t(roh.gelungen), gelungenGruende: texte(roh.gelungenGruende),
+    nichtGelungen: t(roh.nichtGelungen), nichtGelungenGruende: texte(roh.nichtGelungenGruende),
+    check: zahl(roh.check), reflModus: t(roh.reflModus),
     zufrieden: werte.includes(roh.zufrieden) ? roh.zufrieden : null,
     aendern: t(roh.aendern), bemerkungen: t(roh.bemerkungen),
     reflexionErfasst: t(roh.reflexionErfasst) || null
@@ -846,6 +1086,8 @@ function hinweiseFuer(e, alle = []) {
     neu("warn", "doppelt", "doppelt", "Mehrere Einträge für dieses Zeitfenster");
   else if (alle.filter(x => x.datum === e.datum).length > DATEN.maxEintraegeProTag)
     neu("warn", "zuViele", "zu viele", "Mehr Einträge an diesem Tag als erlaubt");
+  if ((e.anpassungen || []).length) neu("info", "angepasst", "angepasst",
+    e.anpassungen.length === 1 ? "Planung einmal angepasst" : `Planung ${e.anpassungen.length}-mal angepasst`);
   if (e.ausVeraenderterDatei) neu("warn", "datei", "Daten verändert", "Stammt aus einer veränderten Datei");
   return liste;
 }
@@ -855,14 +1097,16 @@ function warnungen(e, alle) { return hinweiseFuer(e, alle).filter(h => h.art ===
    5. BILDSCHIRME
    ======================================================================== */
 function zeichnen() {
-  if (!stand.profil && ["start", "ziel", "reflexion", "verlauf"].includes(Zustand.bildschirm))
+  if (!stand.profil && ["start", "ziel", "anpassen", "reflexion", "abschluss", "verlauf"].includes(Zustand.bildschirm))
     Zustand.bildschirm = "willkommen";
   buehne.replaceChildren();
+  Zustand.tag = isoDatum();
   document.body.classList.toggle("breit",
     (Zustand.bildschirm === "lehrer" && Zustand.lehrerOffen) || Zustand.bildschirm === "lehrerDetail");
   kopfZeichnen();
   const bilder = {
     willkommen: willkommenBild, start: startBild, ziel: zielBild, reflexion: reflexionBild,
+    anpassen: anpassenBild, abschluss: abschlussBild,
     verlauf: verlaufBild, lehrer: lehrerBild, lehrerDetail: lehrerDetailBild
   };
   (bilder[Zustand.bildschirm] || startBild)();
@@ -898,7 +1142,7 @@ function fehlerFeld() {
 function appAnleitung() {
   return el("ol", { class: "schritte" },
     el("li", {}, "Tippe in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben)."),
-    el("li", {}, "Wähle «Zum Home-Bildschirm» und tippe auf «Hinzufügen»."),
+    el("li", {}, "Wähle «Zum Home-Bildschirm». Siehst du «Als Web-App öffnen», muss es eingeschaltet sein. Tippe auf «Hinzufügen»."),
     el("li", {}, "Schliesse Safari und öffne «Lernraum» auf dem Home-Bildschirm."));
 }
 
@@ -925,7 +1169,7 @@ function willkommenBild() {
     stand = laden();
     stand.profil = { name: n, klasse: k, geraetId: neueId(), angelegt: new Date().toISOString() };
     if (!sichern()) return fehler.zeige("Speichern ist fehlgeschlagen.");
-    Zustand.meldung = { text: `Hallo ${n.split(" ")[0]}! Du kannst jetzt deine Ziele festlegen.` };
+    Zustand.meldung = { text: `Hallo ${n.split(" ")[0]}! Du kannst jetzt deinen Plan erstellen.` };
     Zustand.bildschirm = "start";
     zeichnen();
   };
@@ -959,7 +1203,7 @@ function startBild() {
   const slots = el("div", { class: "slots" }, DATEN.zeitfenster.map(z => {
     const e = amHeute.find(x => x.zeitfenster === z.id);
     const [text, kl] = !e ? ["kein Eintrag", "leer"]
-      : !e.reflexionErfasst ? ["Ziel gesetzt – Reflexion offen", "halb"] : ["erledigt ✓", "fertig"];
+      : !e.reflexionErfasst ? ["Plan gespeichert, Reflexion offen", "halb"] : ["erledigt ✓", "fertig"];
     return el("div", { class: "slot " + kl }, el("b", {}, z.bezeichnung), el("span", {}, text));
   }));
 
@@ -970,13 +1214,16 @@ function startBild() {
     aktion = [
       alt ? el("p", { class: "meldung warn" },
               `Die Reflexion vom ${datumCH(offen.datum)} (${zfName(offen.zeitfenster)}) fehlt noch. ` +
-              "Fülle sie zuerst aus, dann kannst du neue Ziele festlegen.")
-          : el("p", {}, `Dein Ziel (${zfName(offen.zeitfenster)}) ist gespeichert. Am Ende der Lektionen füllst du die Reflexion aus.`),
+              "Fülle sie zuerst aus, dann kannst du einen neuen Plan erstellen.")
+          : [el("p", {}, `Dein Plan (${zfName(offen.zeitfenster)}) ist gespeichert. Am Ende der Lektionen füllst du die Reflexion aus.`),
+             planAnzeige(offen)],
       el("button", { class: "primaer gross", onclick: () => { Zustand.eintragId = offen.id; Zustand.bildschirm = "reflexion"; zeichnen(); } },
-        "Reflexion ausfüllen")
+        "Reflexion ausfüllen"),
+      alt ? null : el("div", { class: "abstand" }, el("button", { onclick: () => { Zustand.eintragId = offen.id; Zustand.bildschirm = "anpassen"; zeichnen(); } },
+        "Planung anpassen"))
     ];
   } else if (frei) {
-    aktion = el("button", { class: "primaer gross", onclick: zuZiel }, "Ziele festlegen");
+    aktion = el("button", { class: "primaer gross", onclick: zuZiel }, "Plan erstellen");
   } else {
     aktion = [
       el("p", {}, "Für heute ist alles erledigt. Gut gemacht!"),
@@ -998,7 +1245,7 @@ function startBild() {
   const safariWarnung = (IST_IOS && !ALS_APP) ? el("details", { class: "meldung warn" },
     el("summary", {}, "Du benutzt das Protokoll in Safari. Hier können Einträge nach einigen Tagen gelöscht werden. So richtest du es als App ein:"),
     appAnleitung(),
-    el("p", {}, "Die App startet leer. Gib vorher eine Word-Datei ab – deine Lehrperson kann die Einträge daraus in der App zurückholen.")) : null;
+    el("p", {}, "Die App startet leer. Gib vorher eine Word-Datei ab. Deine Lehrperson kann die Einträge daraus in der App zurückholen.")) : null;
 
   zeige(
     meldungAbholen(),
@@ -1008,31 +1255,116 @@ function startBild() {
       slots,
       aktion),
     el("div", { class: "karte" },
-      el("h2", {}, "Meine Einträge"),
+      el("h2", {}, "Meine Übersicht"),
       el("p", {}, stand.eintraege.length === 1 ? "1 Eintrag gespeichert." : `${stand.eintraege.length} Einträge gespeichert.`),
-      el("button", { onclick: () => { Zustand.bildschirm = "verlauf"; zeichnen(); } }, "Meine Einträge ansehen")),
+      el("button", { onclick: () => { Zustand.bildschirm = "verlauf"; zeichnen(); } }, "Übersicht und Einträge ansehen")),
     el("div", { class: "karte" },
       el("h2", {}, "Abgabe an die Lehrperson"),
-      el("p", {}, IST_IOS
-        ? "Erstelle eine Word-Datei mit all deinen Einträgen. Danach kannst du sie direkt in Teams, OneDrive oder per Mail abgeben oder «In Dateien sichern»."
-        : "Erstelle eine Word-Datei mit all deinen Einträgen und gib sie deiner Lehrperson ab."),
+      el("p", {}, "Erstelle eine Word-Datei mit all deinen Einträgen und gib sie deiner Lehrperson ab."),
       el("p", { class: "gedaempft" }, stand.letzteDatei
         ? `Zuletzt erstellt: ${zeitCH(stand.letzteDatei)}`
         : "Du hast noch keine Word-Datei erstellt."),
       erinnerung,
-      el("button", { class: "primaer", onclick: wordAbgeben }, "Word-Datei für die Lehrperson")),
+      el("button", { class: "primaer", onclick: wordAbgeben }, "Word-Datei erstellen"),
+      IST_IOS ? el("div", { class: "abstand" },
+        el("button", { class: "link", onclick: wordTeilen }, "oder direkt teilen (Mail, Teams, AirDrop, …)"),
+        el("p", { class: "gedaempft" }, "Kann auf manchen iPads bei «Wird gesendet …» hängen bleiben. " +
+          "Dann Ansicht schliessen und einfach «Word-Datei erstellen» oben verwenden.")) : null),
     el("div", { class: "fuss nicht-drucken" },
       el("button", { class: "link", onclick: () => { Zustand.bildschirm = "lehrer"; zeichnen(); } }, "Für die Lehrperson")));
 }
 
 /* ---------- Zielsetzung ---------- */
+/* Satzanfang einsetzen. Enthält er «…», wird diese Stelle markiert und beim Schreiben ersetzt. */
 function einfuegen(feld, text) {
   const v = feld.value.replace(/\s+$/, "");
-  feld.value = (v ? v + "\n" : "") + text;
+  const vor = v ? v + "\n" : "";
+  feld.value = vor + text;
   feld.focus();
-  const ende = feld.value.length;
-  try { feld.setSelectionRange(ende, ende); } catch (e) {}
+  const luecke = text.indexOf("…");
+  const von = luecke >= 0 ? vor.length + luecke : feld.value.length;
+  try { feld.setSelectionRange(von, luecke >= 0 ? von + 1 : von); } catch (e) {}
   feld.dispatchEvent(new Event("input"));
+}
+/* Textfeld mit Frage; Tipp, Satzanfänge und Beispiele nur im Easy Mode */
+function textFeld(name, id, wert, beiAenderung) {
+  const f = DATEN.felder[name];
+  const feld = el("textarea", { id, maxlength: "1500" });
+  feld.value = wert || "";
+  feld.addEventListener("input", beiAenderung);
+  return { feld, name, knoten: el("div", {},
+    el("label", { class: "feldname", for: id }, f.frage),
+    f.hilfe ? el("p", { class: "hinweis nur-easy" }, f.hilfe) : null,
+    el("div", { class: "chips nur-easy" }, f.satzanfaenge.map(s =>
+      el("button", { type: "button", class: "chip", onclick: () => einfuegen(feld, s) }, /[….]\s*$/.test(s) ? s.trim() : s.trim() + " …"))),
+    feld,
+    f.beispiele.length ? el("details", { class: "beispiele nur-easy" }, el("summary", {}, "Beispiele ansehen"),
+      f.beispiele.map(b => el("div", { class: "beispiel" }, b))) : null) };
+}
+/* Freiwilliges Feld, zugeklappt, solange es leer ist */
+function klappe(titel, offen, ...inhalt) {
+  const d = el("details", { class: "beispiele klappe" }, el("summary", {}, titel), inhalt);
+  d.open = !!offen;
+  return d;
+}
+/* Umschalter Easy/Hard. Bereits geschriebener Text bleibt beim Umschalten stehen. */
+function modusWahl(behaelter, start, beiAenderung) {
+  let modus = DATEN.modi[start] ? start : "easy";
+  const knoepfe = Object.entries(DATEN.modi).map(([id, m]) => {
+    const b = el("button", { type: "button", class: "wahl", "data-modus": id }, el("span", {}, m.name), el("small", {}, m.info));
+    b.addEventListener("click", () => { modus = id; zeigen(); beiAenderung(); });
+    return b;
+  });
+  function zeigen() {
+    behaelter.classList.toggle("hard", modus === "hard");
+    knoepfe.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modus === modus)));
+  }
+  zeigen();
+  return { knoten: el("div", { class: "modus", role: "group", "aria-label": "Modus" }, knoepfe), wert: () => modus };
+}
+function minutenFeld(id, frageText, wert, beiAenderung) {
+  const feld = el("input", { type: "text", inputmode: "numeric", id, maxlength: "3", autocomplete: "off" });
+  feld.value = wert || "";
+  const chips = DATEN.minutenWahl.map(m => {
+    const b = el("button", { type: "button", class: "chip", "data-min": m }, `${m}`);
+    b.addEventListener("click", () => { feld.value = m; neu(); });
+    return b;
+  });
+  const lies = () => /^\d{1,3}$/.test(feld.value.trim()) ? Number(feld.value) : null;
+  function markieren() { chips.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.min) === lies()))); }
+  function neu() { markieren(); beiAenderung(); }
+  feld.addEventListener("input", neu);
+  markieren();
+  return { wert: lies,
+    fehler: () => { const n = lies(); return n && n <= DATEN.maxMinuten ? null : `Gib die Zeit in Minuten an (1 bis ${DATEN.maxMinuten}).`; },
+    knoten: el("div", {}, el("label", { class: "feldname", for: id }, frageText),
+      el("div", { class: "minuten" }, chips, feld, el("span", {}, "Minuten"))) };
+}
+function gruendeWahl(werte, gewaehlt, beiAenderung) {
+  let liste = (gewaehlt || []).filter(g => werte.includes(g));
+  const knoepfe = werte.map(g => {
+    const b = el("button", { type: "button", class: "chip grund", "aria-pressed": String(liste.includes(g)) }, g);
+    b.addEventListener("click", () => {
+      liste = werte.filter(x => x === g ? !liste.includes(g) : liste.includes(x));
+      b.setAttribute("aria-pressed", String(liste.includes(g)));
+      beiAenderung();
+    });
+    return b;
+  });
+  return { wert: () => liste, knoten: el("div", { class: "chips" }, knoepfe) };
+}
+/* Plan mit allen Anpassungen: Original unverändert, Anpassungen blau darunter */
+function anpassungsKnoten(a) {
+  return el("div", { class: "anpassung" },
+    el("b", {}, `${DATEN.texte.anpassung} (${zeitCH(a.erfasst)})`),
+    el("div", { class: "txt" }, a.text),
+    a.grund ? el("div", { class: "txt" }, `Wieso: ${a.grund}`) : null,
+    a.minuten ? el("div", {}, `Neue Zeit: ${a.minuten} Min.`) : null);
+}
+function planAnzeige(e) {
+  return el("div", { style: "margin-bottom:14px" },
+    el("div", { class: "zitat" }, [e.ziel, e.weil].filter(Boolean).join("\n") + (e.planMinuten ? `\nZeit: ${e.planMinuten} Min.` : "")),
+    (e.anpassungen || []).map(anpassungsKnoten));
 }
 
 function zielBild() {
@@ -1093,36 +1425,39 @@ function zielBild() {
   datumFeld.addEventListener("change", vorschlagen);
   datumFeld.addEventListener("input", vorschlagen);
 
-  const ziel = el("textarea", { id: "z-ziel", maxlength: "1500",
-    placeholder: "Was willst du in diesen Lektionen erreichen? Woran arbeitest du?" });
-  const zaehler = el("div", { class: "zaehler" });
-  const zaehlen = () => {
-    const n = ziel.value.trim().length;
-    zaehler.textContent = n >= DATEN.mindestZeichenZiel ? "✓" : `${n} / ${DATEN.mindestZeichenZiel} Zeichen`;
-  };
-  ziel.addEventListener("input", zaehlen);
-  zaehlen();
-  const chips = el("div", { class: "chips" }, DATEN.satzanfaenge.map(s =>
-    el("button", { type: "button", class: "chip", onclick: () => einfuegen(ziel, s) }, s.trim() + " …")));
-
+  const entwurf = Entwurf.lies("ziel");
+  const alt = entwurf;
+  const vonFrueher = !!(entwurf.tag && entwurf.tag !== heute && (entwurf.ziel || entwurf.weil));
   const fehler = fehlerFeld();
-  ziel.addEventListener("input", () => fehler.weg());
-  datumFeld.addEventListener("change", () => fehler.weg());
-  wahlen.forEach(w => w.b.addEventListener("click", () => fehler.weg()));
+  const innen = el("div", { class: "innen" });
+  const merken = () => {
+    fehler.weg();
+    // Datum nur merken, wenn es bewusst geändert wurde (Nachtrag)
+    Entwurf.schreib("ziel", { tag: isoDatum(), datum: datumFeld.value === heute ? null : datumFeld.value, zeitfenster: gewaehlt, modus: modus.wert(), ziel: ziel.feld.value, weil: weil.feld.value, minuten: zeit.wert() });
+  };
+  const ziel = textFeld("ziel", "z-ziel", alt.ziel, merken);
+  const weil = textFeld("weil", "z-weil", alt.weil, merken);
+  const zeit = minutenFeld("z-min", "Ich denke, ich brauche so viele Minuten:", alt.minuten, merken);
+  const modus = modusWahl(innen, alt.modus, merken);
+  datumFeld.addEventListener("change", merken);
+  wahlen.forEach(w => w.b.addEventListener("click", merken));
   function speichern() {
     fehler.weg();
-    const tag = datumFeld.value, text = ziel.value.trim(), heuteJetzt = isoDatum();
+    const tag = datumFeld.value, text = ziel.feld.value.trim(), heuteJetzt = isoDatum();
+    if (heuteJetzt !== heute) {   // Seite blieb über Mitternacht offen
+      Zustand.meldung = { art: "warn", text: "Es ist ein neuer Tag. Prüfe Datum und Zeitfenster." };
+      return zeichnen();
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return fehler.zeige("Wähle ein Datum.");
     if (tag > heuteJetzt) return fehler.zeige("Das Datum darf nicht in der Zukunft liegen.");
     if (!gewaehlt) return fehler.zeige("Wähle das Zeitfenster aus.");
-    if (text.length < DATEN.mindestZeichenZiel)
-      return fehler.zeige(`Beschreibe dein Ziel etwas genauer (mindestens ${DATEN.mindestZeichenZiel} Zeichen).`);
-    if (ohneSatzanfaenge(text).length < 5) return fehler.zeige("Ergänze den Satzanfang: Woran genau arbeitest du?");
+    const mangel = feldFehler("ziel", text) || feldFehler("weil", weil.feld.value) || zeit.fehler();
+    if (mangel) return fehler.zeige(mangel);
     const fenster = gewaehlt;
     frage(el("div", {},
-        el("p", {}, el("strong", {}, "Ziel speichern?")),
+        el("p", {}, el("strong", {}, "Plan speichern?")),
         el("p", {}, `${datumCH(tag)} · ${zfName(fenster)}`),
-        el("p", { class: "gedaempft" }, "Danach kannst du das Ziel nicht mehr ändern.")),
+        el("p", { class: "gedaempft" }, "Dieser Plan bleibt stehen. Bis zur Reflexion kannst du ihn anpassen. Anpassungen erscheinen blau.")),
       () => {
         stand = laden();   // frisch laden: vielleicht wurde in einem anderen Tab gespeichert
         if (offeneEintraege().length) return fehler.zeige("Es ist noch eine Reflexion offen. Fülle sie zuerst aus.");
@@ -1133,30 +1468,72 @@ function zielBild() {
         }
         stand.eintraege.push({
           id: neueId(), datum: tag, zeitfenster: fenster, ziel: text,
+          weil: weil.feld.value.trim(), planMinuten: zeit.wert(), planModus: modus.wert(), anpassungen: [],
           zielErfasst: new Date().toISOString(),
           zufrieden: null, aendern: "", bemerkungen: "", reflexionErfasst: null
         });
         if (!sichern()) { stand = laden(); return fehler.zeige("Speichern ist fehlgeschlagen. Ist der Browserspeicher voll oder gesperrt?"); }
-        Zustand.meldung = { text: "Ziel gespeichert. Am Ende der Lektionen füllst du hier die Reflexion aus." };
+        Entwurf.schreib("ziel", { modus: modus.wert() });   // nur den Modus als Vorschlag behalten
+        Zustand.meldung = { text: "Plan gespeichert. Am Ende der Lektionen füllst du hier die Reflexion aus." };
         Zustand.bildschirm = "start";
         zeichnen();
       }, "Speichern", "Zurück");
   }
 
-  zeige(el("div", { class: "karte ohne-polster" },
-    el("div", { class: "band ziel" }, DATEN.texte.zielTitel),
-    el("div", { class: "innen" },
-      el("div", { class: "zwei" },
-        el("div", {}, el("label", { class: "feldname", for: "z-datum" }, "Datum"), datumFeld),
-        el("div", {}, el("span", { class: "feldname" }, "Zeitfenster"), el("div", { class: "wahlen" }, wahlen.map(w => w.b)))),
-      vollHinweis, nachtragHinweis,
-      el("label", { class: "feldname", for: "z-ziel" }, DATEN.texte.planen),
-      chips, ziel, zaehler,
-      fehler,
-      el("div", { class: "zeile abstand" },
-        el("button", { class: "primaer", onclick: speichern }, "Ziel speichern"),
-        el("button", { onclick: zurStart }, "Abbrechen")))));
+  innen.append(modus.knoten,
+    el("div", { class: "zwei" },
+      el("div", {}, el("label", { class: "feldname", for: "z-datum" }, "Datum"), datumFeld),
+      el("div", {}, el("span", { class: "feldname" }, "Zeitfenster"), el("div", { class: "wahlen" }, wahlen.map(w => w.b)))),
+    vollHinweis, nachtragHinweis,
+    ziel.knoten, weil.knoten, zeit.knoten, fehler,
+    el("div", { class: "zeile abstand" },
+      el("button", { class: "primaer", onclick: speichern }, "Plan speichern"),
+      el("button", { onclick: zurStart }, "Zurück")));
+  zeige(meldungAbholen(),
+    vonFrueher ? el("p", { class: "meldung warn" }, `Hier steht noch dein Entwurf vom ${datumCH(entwurf.tag)}. Prüfe, ob er noch passt.`) : null,
+    el("div", { class: "karte ohne-polster" }, el("div", { class: "band ziel" }, DATEN.texte.zielTitel), innen));
+  if (!vonFrueher && alt.datum) datumFeld.value = alt.datum;
   vorschlagen();
+  if (!vonFrueher && alt.zeitfenster && !belegtAm(datumFeld.value).ids.includes(alt.zeitfenster)) { gewaehlt = alt.zeitfenster; auffrischen(); }
+}
+
+/* ---------- Planung anpassen ---------- */
+function anpassenBild() {
+  stand = laden();
+  const e = stand.eintraege.find(x => x.id === Zustand.eintragId && !x.reflexionErfasst);
+  if (!e) { Zustand.bildschirm = "start"; return zeichnen(); }
+  const alt = Entwurf.lies("anpassen").id === e.id ? Entwurf.lies("anpassen") : {};
+  const fehler = fehlerFeld();
+  const innen = el("div", { class: "innen" });
+  const merken = () => {
+    fehler.weg();
+    Entwurf.schreib("anpassen", { id: e.id, modus: modus.wert(), text: text.feld.value, grund: grund.feld.value, minuten: zeit.wert() });
+  };
+  const text = textFeld("anpassung", "a-text", alt.text, merken);
+  const grund = textFeld("anpassungGrund", "a-grund", alt.grund, merken);
+  const zeit = minutenFeld("a-min", "So viele Minuten brauche ich insgesamt:", "minuten" in alt ? alt.minuten : planMinutenAktuell(e), merken);
+  const modus = modusWahl(innen, alt.modus || e.planModus, merken);
+  function speichern() {
+    const mangel = feldFehler("anpassung", text.feld.value) || feldFehler("anpassungGrund", grund.feld.value) || zeit.fehler();
+    if (mangel) return fehler.zeige(mangel);
+    stand = laden();
+    const x = stand.eintraege.find(y => y.id === e.id);
+    if (!x || x.reflexionErfasst) return zurStart();
+    x.anpassungen = (x.anpassungen || []).concat({ text: text.feld.value.trim(), grund: grund.feld.value.trim(),
+      minuten: zeit.wert() === planMinutenAktuell(x) ? null : zeit.wert(), erfasst: new Date().toISOString() });
+    if (!sichern()) { stand = laden(); return fehler.zeige("Speichern ist fehlgeschlagen."); }
+    Entwurf.weg("anpassen");
+    Zustand.meldung = { text: "Anpassung gespeichert. Sie steht blau unter deinem ersten Plan." };
+    Zustand.bildschirm = "start";
+    zeichnen();
+  }
+  innen.append(
+    el("span", { class: "feldname" }, "Dein Plan bisher"), planAnzeige(e),
+    modus.knoten, text.knoten, grund.knoten, zeit.knoten, fehler,
+    el("div", { class: "zeile abstand" },
+      el("button", { class: "primaer", onclick: speichern }, "Anpassung speichern"),
+      el("button", { onclick: zurStart }, "Zurück")));
+  zeige(el("div", { class: "karte ohne-polster" }, el("div", { class: "band ziel" }, "Planung anpassen"), innen));
 }
 
 /* ---------- Reflexion ---------- */
@@ -1164,92 +1541,249 @@ function reflexionBild() {
   stand = laden();
   const e = stand.eintraege.find(x => x.id === Zustand.eintragId && !x.reflexionErfasst);
   if (!e) { Zustand.bildschirm = "start"; return zeichnen(); }
+  const alt = Entwurf.lies("reflexion").id === e.id ? Entwurf.lies("reflexion") : {};
+  const fehler = fehlerFeld();
+  const innen = el("div", { class: "innen" });
+  let zufrieden = alt.zufrieden || null, erreicht = alt.erreicht || null, check = alt.check || [];
 
-  let wahl = null;
-  const knoepfe = DATEN.zufriedenheit.map(z => {
-    const b = el("button", { type: "button", class: "smiley", "aria-pressed": "false", "data-wert": z.wert },
-      svgKnoten(smileySvg(z.wert, 52)), el("span", {}, z.text));
+  const werte = () => ({
+    id: e.id, reflModus: modus.wert(), istMinuten: zeit.wert(), zeitGrund: zeitGrund.feld.value, erreicht,
+    gelungenGruende: gGruende.wert(), gelungen: gelungen.feld.value,
+    nichtGelungenGruende: nGruende.wert(), nichtGelungen: nicht.feld.value,
+    zufrieden, aendern: aendern.feld.value, bemerkungen: bemerk.value, check
+  });
+  const merken = () => { fehler.weg(); zeitZeigen(); Entwurf.schreib("reflexion", werte()); };
+
+  const zeit = minutenFeld("r-min", "So viele Minuten habe ich gebraucht:", alt.istMinuten, merken);
+  const zeitGrund = textFeld("zeitGrund", "r-zeit", alt.zeitGrund, merken);
+  const zeitKlappe = klappe(DATEN.felder.zeitGrund.frage, alt.zeitGrund, zeitGrund.knoten);
+  const vergleich = el("p", { class: "meldung verborgen", id: "r-vergleich" });
+  function zeitZeigen() {
+    const d = zeitDiff(Object.assign({}, e, { istMinuten: zeit.wert() }));
+    vergleich.classList.toggle("verborgen", d === null);
+    vergleich.textContent = d === null ? "" : 
+      (e.planMinuten && planMinutenAktuell(e) !== e.planMinuten ? `Zuerst geplant: ${e.planMinuten} Min. Angepasst: ${planMinutenAktuell(e)} Min. ` : `Geplant: ${planMinutenAktuell(e)} Min. `) +
+      `Gebraucht: ${zeit.wert()} Min. Das ist ${diffText(d)}.`;
+    zeitKlappe.classList.toggle("verborgen", d === null || Math.abs(d) <= DATEN.zeitToleranz);
+  }
+
+  const gGruende = gruendeWahl(DATEN.gruende.gelungen, alt.gelungenGruende, merken);
+  const gelungen = textFeld("gelungen", "r-gelungen", alt.gelungen, merken);
+  const nGruende = gruendeWahl(DATEN.gruende.nichtGelungen, alt.nichtGelungenGruende, merken);
+  const nicht = textFeld("nichtGelungen", "r-nicht", alt.nichtGelungen, merken);
+  const pflicht = art => el("span", { class: "gedaempft", id: "r-pflicht-" + art });
+  const gPflicht = pflicht("g"), nPflicht = pflicht("n");
+  const gBlock = el("div", { class: "block" }, el("h3", {}, "Das ist mir gelungen ", gPflicht),
+    el("p", { class: "hinweis" }, "Tippe die Gründe an, die zutreffen."), gGruende.knoten, gelungen.knoten);
+  const nBlock = el("div", { class: "block" }, el("h3", {}, "Das ist mir nicht gelungen ", nPflicht),
+    el("p", { class: "hinweis" }, "Tippe die Gründe an, die zutreffen."), nGruende.knoten, nicht.knoten);
+  /* Ziel erreicht: Gelungenes ist Pflicht. Nicht erreicht: Nicht-Gelungenes. Teilweise: beides. */
+  function bloeckeZeigen() {
+    [gBlock, nBlock].forEach(b => b.classList.toggle("verborgen", !erreicht));
+    gPflicht.textContent = erreicht === 3 ? "(freiwillig)" : "";
+    nPflicht.textContent = erreicht === 1 ? "(freiwillig)" : "";
+    nichtsTipp.classList.toggle("verborgen", erreicht !== 1);
+  }
+  const eKnoepfe = DATEN.erreicht.map(z => {
+    const b = el("button", { type: "button", class: "wahl", "data-erreicht": z.wert, "aria-pressed": String(erreicht === z.wert) }, `${z.zeichen} ${z.text}`);
     b.addEventListener("click", () => {
-      wahl = z.wert;
-      knoepfe.forEach(k => k.setAttribute("aria-pressed", String(k === b)));
+      erreicht = z.wert; eKnoepfe.forEach(k => k.setAttribute("aria-pressed", String(k === b)));
+      bloeckeZeigen(); merken();
     });
     return b;
   });
-  const aendern = el("textarea", { id: "r-aendern", maxlength: "1500",
-    placeholder: "Was machst du beim nächsten Mal anders? Was brauchst du?" });
-  const bemerk = el("textarea", { id: "r-bem", maxlength: "1500", style: "min-height:80px" });
-  const fehler = fehlerFeld();
-  aendern.addEventListener("input", () => fehler.weg());
-  knoepfe.forEach(k => k.addEventListener("click", () => fehler.weg()));
+  const knoepfe = DATEN.zufriedenheit.map(z => {
+    const b = el("button", { type: "button", class: "smiley", "aria-pressed": String(zufrieden === z.wert), "data-wert": z.wert },
+      svgKnoten(smileySvg(z.wert, 52)), el("span", {}, z.text));
+    b.addEventListener("click", () => {
+      zufrieden = z.wert; knoepfe.forEach(k => k.setAttribute("aria-pressed", String(k === b))); merken();
+    });
+    return b;
+  });
+  const aendern = textFeld("aendern", "r-aendern", alt.aendern, merken);
+  const nichtsTipp = el("p", { class: "hinweis" }, "Wenn du nichts ändern musst, schreibe «Nichts.»");
+  aendern.knoten.insertBefore(nichtsTipp, aendern.feld);
+  const bemerk = el("textarea", { id: "r-bem", maxlength: "1500", style: "min-height:80px;margin:8px 0", "aria-label": DATEN.texte.bemerkungen });
+  bemerk.value = alt.bemerkungen || "";
+  bemerk.addEventListener("input", merken);
+  const modus = modusWahl(innen, alt.reflModus || e.planModus, merken);
 
-  function speichern() {
-    fehler.weg();
-    if (!wahl) return fehler.zeige("Wähle aus, wie zufrieden du bist.");
-    if (aendern.value.trim().length < DATEN.mindestZeichenAendern)
-      return fehler.zeige("Schreibe auf, was du ändern musst. Wenn nichts: «Nichts.»");
+  function weiter() {
+    const block = (name, gruende, feld, muss) => {
+      const text = feld.value.trim();
+      if (!muss && !text && !gruende.length) return null;
+      if (!gruende.length) return `«${DATEN.felder[name].frage}»: Tippe mindestens einen Grund an.`;
+      return feldFehler(name, text);
+    };
+    const mangel = zeit.fehler() || (!erreicht && "Wähle aus, ob du dein Ziel erreicht hast.") ||
+      (zeitKlappe.classList.contains("verborgen") ? null : feldFehler("zeitGrund", zeitGrund.feld.value)) ||
+      block("gelungen", gGruende.wert(), gelungen.feld, erreicht !== 3) ||
+      block("nichtGelungen", nGruende.wert(), nicht.feld, erreicht !== 1) ||
+      (!zufrieden && "Wähle aus, wie zufrieden du bist.") || feldFehler("aendern", aendern.feld.value) ||
+      (erreicht !== 1 && /^\W*nichts\W*$/i.test(aendern.feld.value) && "Du hast dein Ziel nicht ganz erreicht. Überlege dir etwas, das du nächstes Mal änderst.");
+    if (mangel) return fehler.zeige(mangel);
+    const w = werte();
+    if (zeitKlappe.classList.contains("verborgen")) w.zeitGrund = "";
+    Entwurf.schreib("reflexion", w);
+    Zustand.bildschirm = "abschluss";
+    zeichnen();
+  }
+
+  zeitZeigen(); bloeckeZeigen();
+  innen.append(
+    el("p", { class: "gedaempft", style: "margin-top:12px" }, `${datumLang(e.datum)} · ${zfName(e.zeitfenster)}`),
+    el("span", { class: "feldname" }, "Dein Plan"), planAnzeige(e),
+    modus.knoten,
+    zeit.knoten, vergleich, zeitKlappe,
+    el("span", { class: "feldname" }, DATEN.texte.erreicht), el("div", { class: "wahlen dreier" }, eKnoepfe),
+    gBlock, nBlock,
+    el("div", { class: "block" }, el("span", { class: "feldname" }, DATEN.texte.zufrieden), el("div", { class: "smileys" }, knoepfe),
+      aendern.knoten,
+      klappe(DATEN.texte.bemerkungen + " (freiwillig)", alt.bemerkungen, bemerk)),
+    fehler,
+    el("div", { class: "zeile abstand" },
+      el("button", { class: "primaer", onclick: weiter }, "Weiter zur Schlussseite"),
+      el("button", { onclick: zurStart }, "Zurück")));
+  zeige(el("div", { class: "karte ohne-polster" }, el("div", { class: "band refl" }, DATEN.texte.reflexionTitel), innen));
+}
+
+/* ---------- Schlussseite: nochmals lesen, Selbstkontrolle, abgeben ---------- */
+function abschlussBild() {
+  stand = laden();
+  const e = stand.eintraege.find(x => x.id === Zustand.eintragId && !x.reflexionErfasst);
+  const w = Entwurf.lies("reflexion");
+  if (!e || w.id !== e.id || !w.erreicht || !w.zufrieden) { Zustand.bildschirm = "start"; return zeichnen(); }
+  const fertig = () => {
+    const r = {};
+    ["reflModus", "istMinuten", "erreicht", "zufrieden", "gelungenGruende", "nichtGelungenGruende"].forEach(k => { r[k] = w[k]; });
+    ["zeitGrund", "gelungen", "nichtGelungen", "aendern", "bemerkungen"].forEach(k => { r[k] = String(w[k] || "").trim(); });
+    r.check = DATEN.checkliste.filter((_, i) => haken[i]).length;
+    r.reflexionErfasst = new Date().toISOString();
+    return r;
+  };
+  const haken = DATEN.checkliste.map((_, i) => !!(w.check || [])[i]);
+  const fehler = fehlerFeld();
+  const zurueck = () => { Zustand.bildschirm = "reflexion"; zeichnen(); };
+
+  function abgeben() {
     const minuten = Math.round((Date.now() - new Date(e.zielErfasst).getTime()) / 60000);
     const kurz = minuten >= 0 && minuten < DATEN.mindestMinutenBisReflexion;
     frage(el("div", {},
-        el("p", {}, el("strong", {}, "Reflexion speichern?")),
+        el("p", {}, el("strong", {}, "Reflexion abschliessen?")),
         kurz ? el("p", { class: "meldung warn" },
           `Du hast dein Ziel erst vor ${minuten} Minuten gesetzt. Die Reflexion gehört ans Ende der Lektionen. Das wird vermerkt.`) : null,
-        el("p", { class: "gedaempft" }, "Danach kannst du die Reflexion nicht mehr ändern.")),
+        haken.every(Boolean) ? null : el("p", { class: "meldung warn" }, "In der Selbstkontrolle fehlen noch Haken."),
+        el("p", { class: "gedaempft" }, "Danach kannst du Plan und Reflexion nicht mehr ändern.")),
       () => {
         stand = laden();
         const x = stand.eintraege.find(y => y.id === e.id);
         if (!x || x.reflexionErfasst) return zurStart();
-        x.zufrieden = wahl;
-        x.aendern = aendern.value.trim();
-        x.bemerkungen = bemerk.value.trim();
-        x.reflexionErfasst = new Date().toISOString();
+        Object.assign(x, fertig());
         if (!sichern()) { stand = laden(); return fehler.zeige("Speichern ist fehlgeschlagen."); }
-        Zustand.meldung = { text: "Reflexion gespeichert. Danke!" };
-        Zustand.bildschirm = "start";
+        Entwurf.weg("reflexion"); Entwurf.weg("anpassen");
+        Zustand.meldung = { text: "Reflexion gespeichert. Hier siehst du deine Übersicht. Vergiss nicht, regelmässig die Word-Datei abzugeben." };
+        Zustand.bildschirm = "verlauf";
         zeichnen();
-      }, "Speichern", "Zurück");
+      }, "Abschliessen", "Noch nicht");
   }
 
-  zeige(el("div", { class: "karte ohne-polster" },
-    el("div", { class: "band refl" }, DATEN.texte.reflexionTitel),
-    el("div", { class: "innen" },
-      el("p", { class: "gedaempft", style: "margin-top:12px" }, `${datumLang(e.datum)} · ${zfName(e.zeitfenster)}`),
-      el("span", { class: "feldname" }, "Dein Ziel"),
-      el("div", { class: "zitat" }, e.ziel),
-      el("span", { class: "feldname" }, DATEN.texte.zufrieden),
-      el("div", { class: "smileys" }, knoepfe),
-      el("label", { class: "feldname", for: "r-aendern" }, DATEN.texte.aendern), aendern,
-      el("label", { class: "feldname", for: "r-bem" }, DATEN.texte.bemerkungen + " (freiwillig)"), bemerk,
+  zeige(
+    el("h2", {}, "Schlussseite: Lies alles nochmals durch"),
+    protokollKarte(Object.assign({}, e, fertig()), [], true),
+    el("div", { class: "karte" },
+      el("h2", {}, "Selbstkontrolle"),
+      el("p", { class: "hinweis" }, "Setze einen Haken, wenn es stimmt."),
+      DATEN.checkliste.map((t, i) => {
+        const h = el("input", { type: "checkbox", id: "c" + i });
+        h.checked = haken[i];
+        h.addEventListener("change", () => { haken[i] = h.checked; w.check = haken.slice(); Entwurf.schreib("reflexion", w); });
+        return el("label", { class: "haken", for: "c" + i }, h, el("span", {}, t));
+      }),
       fehler,
       el("div", { class: "zeile abstand" },
-        el("button", { class: "primaer", onclick: speichern }, "Reflexion speichern"),
-        el("button", { onclick: zurStart }, "Zurück")))));
+        el("button", { class: "primaer", onclick: abgeben }, "Reflexion abschliessen"),
+        el("button", { onclick: zurueck }, "Zurück und verbessern"))));
 }
 
 /* ---------- Protokollkarte (wie Papiervorlage) ---------- */
-function protokollKarte(e, alle) {
+function protokollKarte(e, alle, vorschau = false) {
   const z = DATEN.zufriedenheit.find(x => x.wert === e.zufrieden);
-  const hinweise = hinweiseFuer(e, alle);
+  const hinweise = vorschau ? [] : hinweiseFuer(e, alle);
+  const T = DATEN.texte;
+  const lbl = t => el("span", { class: "lbl" }, t);
+  const feld = (titel, ...inhalt) => el("div", { class: "f" }, lbl(titel), inhalt);
+  const grund = (titel, gruende, satz) => {
+    const [g, t] = grundTeile(gruende, satz);
+    return g || t ? feld(titel, g ? el("strong", {}, g) : null, t ? el("p", { class: "txt" }, t) : null) : null;
+  };
+  const modus = (m, t) => modusName(m) ? `${t} · ${modusName(m)}` : t;
   return el("div", { class: "protokoll" },
-    el("div", { class: "k ziel" }, DATEN.texte.zielTitel),
+    el("div", { class: "k ziel" }, T.zielTitel),
     el("div", { class: "z2" },
-      el("div", {}, el("span", { class: "lbl" }, "Datum"), datumLang(e.datum)),
-      el("div", {}, el("span", { class: "lbl" }, "Zeitfenster"), zfName(e.zeitfenster))),
+      el("div", {}, lbl("Datum"), datumLang(e.datum)),
+      el("div", {}, lbl("Zeitfenster"), zfName(e.zeitfenster))),
     el("div", { class: "f" },
-      el("span", { class: "lbl" }, DATEN.texte.planen),
-      el("p", { class: "txt" }, e.ziel),
-      el("span", { class: "stempel" }, `erfasst: ${zeitCH(e.zielErfasst)}`)),
-    el("div", { class: "k refl" }, DATEN.texte.reflexionTitel),
+      lbl(T.planen), el("p", { class: "txt" }, e.ziel),
+      e.weil ? [lbl(T.weil), el("p", { class: "txt" }, e.weil)] : null,
+      e.planMinuten ? [lbl("Geplante Zeit"), el("p", { class: "txt" }, `${e.planMinuten} Min.`)] : null,
+      el("span", { class: "stempel" }, modus(e.planModus, `erfasst: ${zeitCH(e.zielErfasst)}`)),
+      (e.anpassungen || []).map(anpassungsKnoten)),
+    el("div", { class: "k refl" }, T.reflexionTitel),
     e.reflexionErfasst ? [
+      e.istMinuten ? feld(T.zeit, el("p", { class: "txt" }, zeitText(e)), e.zeitGrund ? el("p", { class: "txt" }, e.zeitGrund) : null) : null,
       el("div", { class: "z2" },
-        el("div", {}, el("span", { class: "lbl" }, DATEN.texte.zufrieden),
-          z ? el("span", {}, svgKnoten(smileySvg(z.wert, 30)), " ", z.text) : "–"),
-        el("div", {}, el("span", { class: "lbl" }, DATEN.texte.aendern), el("p", { class: "txt" }, e.aendern || "–"))),
-      el("div", { class: "f" },
-        el("span", { class: "lbl" }, DATEN.texte.bemerkungen),
-        el("p", { class: "txt" }, e.bemerkungen || "–"),
-        el("span", { class: "stempel" }, `erfasst: ${zeitCH(e.reflexionErfasst)}`))
+        e.erreicht ? el("div", {}, lbl(T.erreicht), erreichtText(e.erreicht)) : null,
+        el("div", {}, lbl(T.zufrieden), z ? el("span", {}, svgKnoten(smileySvg(z.wert, 30)), " ", z.text) : "–"),
+        e.erreicht ? null : el("div", {}, lbl(T.aendern), el("p", { class: "txt" }, e.aendern || "–"))),
+      grund(T.gelungen, e.gelungenGruende, e.gelungen),
+      grund(T.nichtGelungen, e.nichtGelungenGruende, e.nichtGelungen),
+      e.erreicht ? feld(T.aendern, el("p", { class: "txt" }, e.aendern || "–")) : null,
+      el("div", { class: "f" }, lbl(T.bemerkungen), el("p", { class: "txt" }, e.bemerkungen || "–"),
+        vorschau ? null : el("span", { class: "stempel" }, modus(e.reflModus, `erfasst: ${zeitCH(e.reflexionErfasst)}`) +
+          (typeof e.check === "number" ? ` · Selbstkontrolle: ${e.check} von ${DATEN.checkliste.length}` : "")))
     ] : el("div", { class: "f" }, el("p", { class: "txt gedaempft" }, "Noch nicht ausgefüllt.")),
-    hinweise.length ? el("div", { class: "marken" }, hinweise.map(h => el("span", { class: "marke " + h.art }, h.text))) : null);
+    hinweise.length ? el("div", { class: "marken" }, hinweise.map(h =>
+      el("span", { class: "marke " + (h.code === "angepasst" ? "info2" : h.art) }, h.text))) : null);
+}
+
+/* ---------- Übersicht: für Lernende und Lehrperson gleich ---------- */
+function zeitSatz(a, du) {
+  if (a.schnitt === null) return "Noch keine Zeiten zum Vergleichen.";
+  const wer = du ? "Du brauchst" : "Braucht";
+  if (Math.abs(a.schnitt) <= DATEN.zeitToleranz) return du ? "Du schätzt deine Zeit im Schnitt gut ein." : "Schätzt die Zeit im Schnitt gut ein.";
+  return `${wer} im Schnitt ${Math.abs(a.schnitt)} Min. ${a.schnitt > 0 ? "länger" : "kürzer"} als geplant.`;
+}
+function uebersichtKarte(liste, du) {
+  const a = auswertung(liste);
+  if (!a.fertig) return el("div", { class: "karte" }, el("h2", {}, "Übersicht"),
+    el("p", { class: "gedaempft" }, "Die Übersicht erscheint nach der ersten Reflexion."));
+  const balken = (titel, eintraege, art) => el("div", {}, el("h3", {}, titel),
+    eintraege.length ? eintraege.map(([t, n]) => el("div", { class: "balken " + art }, el("span", {}, t), el("span", {}, `${n}×`),
+      el("i", { style: `width:${Math.round(n / eintraege[0][1] * 100)}%` })))
+    : el("p", { class: "gedaempft" }, "Noch keine Angaben."));
+  const vorsaetze = vorsaetzeAus(liste);
+  return el("div", { class: "karte", id: "uebersicht" },
+    el("h2", {}, "Übersicht"),
+    el("div", { class: "kacheln" },
+      el("div", { class: "kachel" }, "Ziel erreicht", el("b", {}, a.erreicht.some(Boolean) ? `${a.erreicht[0]} von ${a.erreicht.reduce((x, y) => x + y, 0)}` : "-"),
+        el("span", { class: "gedaempft" }, `teilweise: ${a.erreicht[1]} · nein: ${a.erreicht[2]}`)),
+      el("div", { class: "kachel" }, "Zeit", el("b", {}, a.zeitAnzahl ? `${a.gebraucht} Min.` : "–"),
+        el("span", { class: "gedaempft" }, a.zeitAnzahl ? `geplant: ${a.geplant} Min.` : "")),
+      el("div", { class: "kachel" }, "Zufriedenheit", el("div", { style: "margin-top:4px" }, zufriedenheitsMini(liste))),
+      el("div", { class: "kachel" }, "Planung angepasst", el("b", {}, `${a.angepasst}×`))),
+    el("p", {}, el("strong", {}, zeitSatz(a, du))),
+    el("div", { class: "zwei" }, balken("Das hilft", a.gelungen, "ja"), balken("Das bremst", a.nichtGelungen, "nein")),
+    vorsaetze.length ? [el("h3", {}, du ? "Deine letzten Vorsätze" : "Letzte Vorsätze"),
+      el("ul", {}, vorsaetze.map(e => el("li", {}, `${datumCH(e.datum)}: ${e.aendern}`)))] : null,
+    el("div", { class: "tabelle-huelle" }, el("table", {},
+      el("thead", {}, el("tr", {}, ["Datum", "Plan", "Geplant", "Gebraucht", "Erreicht", ""].map(t => el("th", {}, t)))),
+      el("tbody", {}, liste.slice().sort(nachZeit).reverse().map(e => el("tr", {},
+        el("td", {}, `${kurzDatum(e.datum)} ${(zeitfensterVon(e.zeitfenster) || { kurz: "" }).kurz}`),
+        el("td", {}, kuerzen(e.ziel, 70)),
+        el("td", {}, planMinutenAktuell(e) ? `${planMinutenAktuell(e)} Min.` : "–"),
+        el("td", {}, e.istMinuten ? `${e.istMinuten} Min.` : "–"),
+        el("td", {}, e.reflexionErfasst ? erreichtText(e.erreicht) : "offen"),
+        el("td", {}, e.zufrieden ? svgKnoten(smileySvg(e.zufrieden, 24)) : "")))))));
 }
 
 /* ---------- Meine Einträge ---------- */
@@ -1260,6 +1794,8 @@ function verlaufBild() {
     el("div", { class: "zeile nicht-drucken", style: "margin-bottom:12px" },
       el("button", { onclick: zurStart }, "← Zurück"),
       liste.length && DRUCKEN_MOEGLICH ? el("button", { onclick: () => window.print() }, "Drucken") : null),
+    meldungAbholen(),
+    liste.length ? uebersichtKarte(liste, true) : null,
     el("h2", {}, `Meine Einträge (${liste.length})`),
     el("p", { class: "nur-druck" }, `${DATEN.titel} – ${stand.profil.name} · ${stand.profil.klasse}`),
     liste.length ? liste.map(e => protokollKarte(e, stand.eintraege))
@@ -1267,35 +1803,55 @@ function verlaufBild() {
 }
 
 /* ---------- Abgabe-Datei ---------- */
-async function wordAbgeben() {
-  if (Zustand.abgabeLaeuft) return;
+/* Erzeugt die Word-Datei und speichert sie zuverlässig lokal (Downloads bzw. bei
+   iOS die «Datei laden»-Ablage). Das ist der einzige automatische Weg: navigator.share()
+   mit Dateianhang kann auf iPads, die als Home-Bildschirm-App gestartet wurden, in einem
+   bekannten WebKit-Fehler unbegrenzt hängen bleiben (das Versprechen löst sich nie auf,
+   weder erfolgreich noch mit Fehler) — deshalb wird es hier nicht automatisch versucht.
+   Teilen ist als bewusst separate, optionale Aktion in wordTeilen() ausgelagert. */
+function wordAbgeben() {
   stand = laden();
   if (!stand.profil) return;
   let datei;
   try { datei = wordDateiErstellen(); }
   catch (err) { Zustand.meldung = { art: "fehler", text: "Die Word-Datei konnte nicht erstellt werden." }; return zeichnen(); }
-  Zustand.abgabeLaeuft = true;
-  let geteilt = false;
-  try {
-    const f = new File([datei.blob], datei.name, { type: DOCX_TYP });
-    // Auf dem iPad: Teilen-Menü (Teams, OneDrive, Mail, «In Dateien sichern»). Sonst: normaler Download.
-    if (IST_IOS && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: datei.name }); geteilt = true; }
-      catch (err) {
-        if (err && err.name === "AbortError") { Zustand.abgabeLaeuft = false; return; }   // abgebrochen: nichts vermerken
-        herunterladen(datei.name, datei.blob, DOCX_TYP);
-      }
-    } else {
-      herunterladen(datei.name, datei.blob, DOCX_TYP);
-    }
-  } finally { Zustand.abgabeLaeuft = false; }
+  herunterladen(datei.name, datei.blob, DOCX_TYP);
   stand = laden();
   stand.letzteDatei = datei.exportiert;
   sichern();
-  Zustand.meldung = { text: geteilt
-    ? `Die Word-Datei «${datei.name}» wurde weitergegeben.`
-    : `Die Word-Datei «${datei.name}» wurde erstellt (meist im Ordner «Downloads»). Gib sie deiner Lehrperson ab.` };
+  Zustand.meldung = { text: `Die Word-Datei «${datei.name}» wurde erstellt` +
+    (IST_IOS ? " (meist unter «Datei laden» bzw. im Ordner «Downloads» in der Dateien-App)." : " (meist im Ordner «Downloads»).") +
+    " Gib sie deiner Lehrperson ab." };
   zeichnen();
+}
+
+/* Optionales, direktes Teilen (Mail, Teams, OneDrive, AirDrop, …) über das iPad-Teilen-Menü.
+   Nur auf ausdrückliches Antippen hin — siehe Hinweis oben zum bekannten Hänger. */
+async function wordTeilen() {
+  if (Zustand.teilenLaeuft) return;
+  stand = laden();
+  if (!stand.profil) return;
+  let datei;
+  try { datei = wordDateiErstellen(); }
+  catch (err) { Zustand.meldung = { art: "fehler", text: "Die Word-Datei konnte nicht erstellt werden." }; return zeichnen(); }
+  Zustand.teilenLaeuft = true;
+  try {
+    const f = new File([datei.blob], datei.name, { type: DOCX_TYP });
+    if (!(navigator.canShare && navigator.canShare({ files: [f] }))) {
+      Zustand.meldung = { art: "fehler", text: "Direktes Teilen wird auf diesem Gerät nicht unterstützt. Bitte «Word-Datei erstellen» verwenden." };
+      return zeichnen();
+    }
+    await navigator.share({ files: [f], title: datei.name });
+    stand = laden();
+    stand.letzteDatei = datei.exportiert;
+    sichern();
+    Zustand.meldung = { text: `Die Word-Datei «${datei.name}» wurde weitergegeben.` };
+    zeichnen();
+  } catch (err) {
+    if (err && err.name === "AbortError") { Zustand.teilenLaeuft = false; return; }   // abgebrochen: nichts vermerken
+    Zustand.meldung = { art: "fehler", text: "Das Teilen ist fehlgeschlagen. Bitte stattdessen «Word-Datei erstellen» verwenden." };
+    zeichnen();
+  } finally { Zustand.teilenLaeuft = false; }
 }
 
 /* ========================================================================
@@ -1388,8 +1944,8 @@ async function einlesenUndZeigen(dateien) {
       });
       if (!datenGueltig) bericht.push({ art: "warn", text: `⚠ ${name} (${klasse}): Die Protokolldaten in der Datei wurden verändert. Die Einträge sind markiert.` });
       else if (!textGueltig) bericht.push({ art: "warn", text: `⚠ ${name} (${klasse}): Im Word-Dokument wurde Text verändert. Angezeigt werden die ursprünglichen Einträge.` });
-      else bericht.push({ text: `✓ ${name} (${klasse}): ${d.eintraege.length} Einträge, unverändert` +
-        (bekannt ? " – diese Datei war schon eingelesen" : neu ? `, davon ${neu} neu` : "") });
+      else bericht.push({ text: `✓ ${name} (${klasse}): ${nEintraege(d.eintraege.length)}, unverändert` +
+        (bekannt ? " (diese Datei war schon eingelesen)" : neu ? `, davon ${neu} neu` : "") });
     } catch (err) {
       bericht.push({ art: "fehler", text: lesefehlerText(err, datei.name) });
     }
@@ -1502,7 +2058,7 @@ function rasterAnsicht(personen) {
       el("div", { class: "gedaempft" }, p.klasse)),
     tage.map(t => el("td", { class: "zahl" }, DATEN.zeitfenster.map(z => {
       const e = p.sicht.find(x => x.datum === t && x.zeitfenster === z.id);
-      if (!e) return el("span", { class: "r r-leer" }, `${z.kurz} –`);
+      if (!e) return el("span", { class: "r r-leer" }, `${z.kurz} -`);
       const offen = !e.reflexionErfasst;
       const auffaellig = warnungen(e, p.eintraege).some(h => h.code !== "reflFehlt");
       return el("span", { class: `r ${offen ? "r-halb" : "r-fertig"}${auffaellig ? " r-warn" : ""}` },
@@ -1511,19 +2067,26 @@ function rasterAnsicht(personen) {
   return [
     el("div", { class: "tabelle-huelle" }, el("table", { class: "raster" }, el("thead", {}, kopf), el("tbody", {}, zeilen))),
     el("p", { class: "gedaempft" },
-      "Legende: ✓ Ziel und Reflexion erfasst · ◐ Reflexion fehlt · – kein Eintrag · ! Hinweis (nachgetragen, verspätet, sehr schnell oder doppelt) · " +
+      "Legende: ✓ Ziel und Reflexion erfasst · ◐ Reflexion fehlt · - kein Eintrag · ! Hinweis (nachgetragen, verspätet, sehr schnell oder doppelt) · " +
       DATEN.zeitfenster.map(z => `${z.kurz} = ${z.bezeichnung}`).join(" · "))
   ];
 }
 
 function csvExport() {
-  const zeilen = [["Klasse", "Name", "Datum", "Zeitfenster", DATEN.texte.planen.replace(/\s*…$/, ""), "Ziel erfasst",
+  const zeilen = [["Klasse", "Name", "Datum", "Zeitfenster", DATEN.texte.planen.replace(/\s*…$/, ""), "Ich arbeite daran, weil", "Geplant (Min.)",
+    "Anpassungen", "Ziel erfasst", "Modus Plan", "Gebraucht (Min.)", "Differenz (Min.)", "Grund Zeit", "Ziel erreicht",
+    "Gründe gelungen", "Gelungen", "Gründe nicht gelungen", "Nicht gelungen", "Selbstkontrolle", "Modus Reflexion",
     "Zufrieden", DATEN.texte.aendern, DATEN.texte.bemerkungen, "Reflexion erfasst", "Hinweise", "Word-Datei"]];
   gefiltertePersonen().forEach(p => {
     const status = dateiStatus(p.dateien).text.replace(/^[✓⚠]\s*/, "");
     p.sicht.forEach(e => {
       const z = DATEN.zufriedenheit.find(x => x.wert === e.zufrieden);
-      zeilen.push([p.klasse, p.name, datumCH(e.datum), zfName(e.zeitfenster), e.ziel, zeitCH(e.zielErfasst),
+      zeilen.push([p.klasse, p.name, datumCH(e.datum), zfName(e.zeitfenster), e.ziel, e.weil || "", e.planMinuten || "",
+        (e.anpassungen || []).map(a => `${zeitCH(a.erfasst)}: ${a.text} (${a.grund}${a.minuten ? `; ${a.minuten} Min.` : ""})`).join(" | "),
+        zeitCH(e.zielErfasst), modusName(e.planModus), e.istMinuten || "", zeitDiff(e) === null ? "" : zeitDiff(e), e.zeitGrund || "",
+        e.erreicht ? DATEN.erreicht.find(x => x.wert === e.erreicht).text : "",
+        (e.gelungenGruende || []).join(", "), e.gelungen || "", (e.nichtGelungenGruende || []).join(", "), e.nichtGelungen || "",
+        typeof e.check === "number" ? `${e.check} von ${DATEN.checkliste.length}` : "", modusName(e.reflModus),
         z ? z.text : "", e.aendern || "", e.bemerkungen || "", e.reflexionErfasst ? zeitCH(e.reflexionErfasst) : "",
         hinweiseFuer(e, p.eintraege).map(h => h.text).join(" | "), status]);
     });
@@ -1549,19 +2112,19 @@ function lehrerDetailBild() {
       DRUCKEN_MOEGLICH ? el("button", { onclick: () => window.print() }, "Drucken") : null),
     el("div", { class: "karte" },
       el("h2", {}, `${p.name} · ${p.klasse}`),
-      el("p", {}, `${sicht.length} Einträge${zeitraum} · Reflexion fehlt: ${fehlt} · Hinweise: ${warn}`),
+      el("p", {}, `${nEintraege(sicht.length)}${zeitraum} · Reflexion fehlt: ${fehlt} · Hinweise: ${warn}`),
       zufriedenheitsMini(sicht),
       el("h3", { class: "nicht-drucken" }, "Eingelesene Word-Dateien"),
       el("ul", { class: "nicht-drucken" }, (p.dateien || []).slice().sort((a, b) => a.exportiert < b.exportiert ? -1 : 1).map(d =>
         el("li", {}, `${d.dateiname} (gespeichert ${zeitCH(d.exportiert)}) `,
           (s => el("span", { class: "marke " + s.art }, s.text))(dateiStatus([d]))))),
       (p.dateien || []).some(d => d.gueltig && d.textGueltig === false) ? el("p", { class: "meldung warn nicht-drucken" },
-        "In mindestens einer Word-Datei wurde Text nachträglich verändert. Unten stehen die ursprünglichen Einträge – " +
-        "vergleiche bei Bedarf mit dem Word-Dokument.") : null,
+        "In mindestens einer Word-Datei wurde Text nachträglich verändert. Unten stehen die ursprünglichen Einträge. " +
+        "Vergleiche bei Bedarf mit dem Word-Dokument.") : null,
       (p.geraete || []).length > 1 ? el("p", { class: "meldung warn nicht-drucken" },
         `Die Einträge stammen von ${p.geraete.length} verschiedenen Geräten oder Browsern. ` +
         "Das kann harmlos sein (neues Gerät), aber auch bedeuten, dass neu begonnen wurde.") : null),
-    sicht.length ? sicht.map(e => protokollKarte(e, alle)) : el("p", { class: "gedaempft" }, "Keine Einträge im gewählten Zeitraum."));
+    sicht.length ? [uebersichtKarte(sicht, false), sicht.map(e => protokollKarte(e, alle))] : el("p", { class: "gedaempft" }, "Keine Einträge im gewählten Zeitraum."));
 }
 
 /* ---------- Verwaltung dieses Geräts ---------- */
@@ -1622,12 +2185,18 @@ function geraetTab() {
       let neu = 0, belegt = 0;
       d.eintraege.forEach(roh => {
         const e = eintragBereinigen(roh);
-        if (!e || stand.eintraege.some(x => x.id === e.id)) return;
+        if (!e) return;
+        const da = stand.eintraege.findIndex(x => x.id === e.id);
+        if (da >= 0) {   // auf dem Gerät noch offen, in der Datei fertig: Fassung der Datei übernehmen
+          if (!stand.eintraege[da].reflexionErfasst && e.reflexionErfasst) { stand.eintraege[da] = e; neu++; }
+          return;
+        }
         if (stand.eintraege.some(x => x.datum === e.datum && x.zeitfenster === e.zeitfenster)) { belegt++; return; }
         stand.eintraege.push(e); neu++;
       });
+      if (!stand.letzteDatei || String(d.exportiert) > stand.letzteDatei) stand.letzteDatei = String(d.exportiert);
       sichern();
-      melde("", `Sicherung übernommen: ${neu} Einträge ergänzt` + (belegt ? `, ${belegt} übersprungen (Zeitfenster schon belegt).` : "."));
+      melde("", `Sicherung übernommen: ${nEintraege(neu)} ergänzt` + (belegt ? `, ${belegt} übersprungen (Zeitfenster schon belegt).` : "."));
     } catch (err) { melde("fehler", "Die Word-Datei kann nicht gelesen werden."); }
   });
 
@@ -1653,8 +2222,8 @@ function geraetTab() {
       el("p", {}, "Neues Schuljahr oder Gerät weitergeben: alle Einträge und das Profil auf diesem Gerät löschen."),
       el("div", { class: "zeile" },
         stand.profil ? el("button", { onclick: wordAbgeben }, "Zuerst Word-Datei erstellen") : null,
-        el("button", { onclick: () => frage("Wirklich alle Einträge und das Profil auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
-          () => { Speicher.loesche(SCHLUESSEL); stand = laden(); Zustand.meldung = { text: "Alle Daten auf diesem Gerät wurden gelöscht." }; zeichnen(); },
+        el("button", { onclick: () => frage("Wirklich alle Einträge, das Profil und eingelesene Abgaben auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
+          () => { Speicher.loesche(SCHLUESSEL); Speicher.loesche(ENTWURF_SCHLUESSEL); Speicher.loesche(LEHRER_SCHLUESSEL); stand = laden(); Zustand.meldung = { text: "Alle Daten auf diesem Gerät wurden gelöscht." }; zeichnen(); },
           "Alles löschen") }, "Alle Daten auf diesem Gerät löschen"))));
 }
 
@@ -1665,7 +2234,19 @@ window.addEventListener("storage", ev => {
   if (ev.key === SCHLUESSEL && ["start", "verlauf"].includes(Zustand.bildschirm)) zeichnen();
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && Zustand.bildschirm === "start") zeichnen();
+  if (document.visibilityState !== "visible") return;
+  // Zurück aus dem Teilen-Menü: falls es dort hängen blieb (bekannter WebKit-Fehler,
+  // das Versprechen von navigator.share() löst sich dann nie auf), den Zustand
+  // zurücksetzen und auf den zuverlässigen Weg hinweisen.
+  if (Zustand.teilenLaeuft) {
+    Zustand.teilenLaeuft = false;
+    Zustand.meldung = { art: "warn", text: "Zurück in der App. Falls die Übertragung im Teilen-Menü hängen " +
+      "geblieben ist: Ansicht schliessen (nach oben wischen bzw. «Abbrechen») und stattdessen «Word-Datei " +
+      "erstellen» verwenden. Deine Einträge sind unabhängig davon sicher gespeichert." };
+    return zeichnen();
+  }
+  // Neuer Tag seit dem letzten Zeichnen: auch die Planungsseite nachführen (Entwurf bleibt erhalten)
+  if (Zustand.bildschirm === "start" || (Zustand.bildschirm === "ziel" && Zustand.tag !== isoDatum())) zeichnen();
 });
 document.title = DATEN.titel;
 if (IM_WEB) {
@@ -1675,7 +2256,8 @@ if (IM_WEB) {
   document.head.append(m);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-Zustand.bildschirm = stand.profil ? "start" : "willkommen";
+// Direktlink für Lehrpersonen: …/?ansicht=lehrer
+Zustand.bildschirm = /[?&]ansicht=lehrer\b/.test(location.search) ? "lehrer" : stand.profil ? "start" : "willkommen";
 zeichnen();
 </script>
 </body>

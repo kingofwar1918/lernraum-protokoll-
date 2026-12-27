@@ -21,6 +21,7 @@
 :root{
   --plan:#c2dca3; --plan-hell:#e8f2da; --refl:#f5cfbc; --refl-hell:#fcebe3;
   --blau:#b9d6f5; --blau-text:#123f78; --tinte:#1d1d1b; --leise:#55554f; --linie:#c9c9c2;
+  --ok:#3f7a2f; --offen:#ffd65c; --wahl:#2f5f24; --rand:#7fa45c; --streifen:#dcebc8;
   --papier:#ffffff; --seite:#ffffff; --fehler:#b01e14; --tap:48px;
 }
 body[data-phase=plan]{--seite:var(--plan)}
@@ -103,15 +104,16 @@ textarea{line-height:34px;min-height:110px;padding:2px 12px 4px;resize:vertical;
 .doppel .b-bau>.frage+div .teilfrage{margin-top:6px}
 .balken span:nth-child(2){white-space:nowrap}
 .teilfrage{font-weight:700;margin:16px 0 0}
+.feldname .zusatz{font-weight:400;font-size:.95rem;color:var(--leise)}
 .teilfrage small{font-weight:400;font-size:.95rem;color:var(--leise)}
 .b-bau .chips{margin:6px 0 0}
 .eigen{margin-top:8px;max-width:520px}
 .satz{margin:18px 0 0;padding:14px 16px;border:2px solid var(--tinte);font-size:1.2rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .satz .luecke{display:inline-block;min-width:3.2em;border-bottom:2px dotted var(--tinte);height:1.1em;vertical-align:-2px}
 .satz .luecke.zusatz{border-color:var(--linie)}
-.nachfrage{background:var(--streifen,var(--plan-hell));padding:2px 14px 14px;margin:8px 0 10px 36px}
+.nachfrage{background:var(--refl-hell);border-left:6px solid var(--wahl);padding:2px 14px 14px;margin:8px 0 10px 36px}
 .nachfrage .chip{background:#fff}
-.nachfrage .chip[aria-pressed=true]{background:var(--tinte)}
+.nachfrage .chip[aria-pressed=true]{background:var(--wahl)}
 .vorsatz{background:#fff;border:2px solid var(--tinte);padding:14px 16px;margin:0 0 20px}
 .karte .vorsatz{margin:22px 0 0}
 .vorsatz p{margin:0 0 4px}.vorsatz strong{font-size:1.2rem}
@@ -127,23 +129,23 @@ textarea{line-height:34px;min-height:110px;padding:2px 12px 4px;resize:vertical;
   text-align:left;padding:8px 14px}
 .wahl+.wahl{border-left:2px solid var(--tinte)}
 .wahl small{font-weight:400;font-size:.85rem;line-height:1.25}
-.wahl[aria-pressed=true]{background:var(--tinte);color:#fff}
+.wahl[aria-pressed=true]{background:var(--wahl);color:#fff}
 .wahl:focus-visible{outline-offset:-5px;outline-color:#6aa5ff}
 
 /* Satzstreifen: wie ausgeschnittene Satzanfänge */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.chip{min-height:44px;padding:6px 14px;border:0;border-radius:0;background:var(--streifen,var(--plan-hell));font-weight:400}
-body[data-phase=refl]{--streifen:var(--refl-hell)}
-body[data-phase=blau]{--streifen:#e0edfb}
+.chip{min-height:44px;padding:4px 13px;border:2px solid var(--rand);border-radius:0;background:var(--streifen);font-weight:400}
+body[data-phase=refl]{--streifen:#fbe0d4;--rand:#c98566;--wahl:#8a3c22}
+body[data-phase=blau]{--streifen:#d9e9fb;--rand:#7fa6d3;--wahl:#123f78}
 .hard .nur-easy{display:none}
 .minuten{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .minuten .chip{min-width:52px;font-weight:700}
 .minuten input{width:92px;text-align:center;font-weight:700}
-.chip[aria-pressed=true]{background:var(--tinte);color:#fff}
+.chip[aria-pressed=true]{background:var(--wahl);border-color:var(--wahl);color:#fff}
 /* Gründe: mehrere möglich, darum Kästchen zum Ankreuzen */
 .gruende{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:4px 0 8px}
 @media (max-width:560px){.gruende{grid-template-columns:1fr}}
-.gruende .chip{background:none;justify-content:flex-start;text-align:left;padding:6px 0;gap:12px;color:var(--tinte)}
+.gruende .chip{background:none;border:0;justify-content:flex-start;text-align:left;padding:6px 0;gap:12px;color:var(--tinte)}
 .gruende .chip::before{content:"";flex:0 0 24px;height:24px;border:2px solid var(--tinte);border-radius:3px;background:#fff}
 .gruende .chip[aria-pressed=true]{font-weight:700}
 .gruende .chip[aria-pressed=true]::before{background:linear-gradient(45deg,transparent 43%,#fff 43%,#fff 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#fff 43%,#fff 57%,transparent 57%),var(--tinte)}
@@ -200,15 +202,37 @@ details.beispiele[open] summary::before{content:"−"}
 .slot b{display:block;font-size:1.3rem;font-weight:800;padding:12px 16px 10px}
 .teil{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-top:3px solid var(--tinte);color:var(--leise)}
 .teil.da{color:var(--tinte);font-weight:700}
-.teil.plan.da{background:var(--plan)}
-.teil.refl.da{background:var(--refl)}
+.teil.da{background:var(--ok);color:#fff}
+.teil.offen{background:var(--offen);color:var(--tinte);font-weight:700}
 @media (max-width:520px){.teil{flex-direction:column;gap:0;padding:10px 12px}.slot b{padding:10px 12px 8px}}
+
+/* Zustand: offen = gelb mit Kreis, erfüllt = dunkelgrün mit Haken. Nie nur über die Farbe. */
+[data-stand]::before{content:"";display:inline-block;text-align:center;width:26px;height:26px;margin:-3px 10px -3px 0;vertical-align:middle;
+  border:2px solid var(--tinte);border-radius:50%;background:var(--offen);font-size:17px;font-weight:800;line-height:22px;color:#fff}
+[data-stand=ok]::before{content:"✓";content:"✓" / "";background:var(--ok);border-color:var(--ok)}
+.reststand{margin:28px 0 0;padding:12px 16px;border:2px solid var(--tinte);background:#ffe9a3}
+.reststand.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.reststand p{margin:0;font-weight:700}
+.reststand .link{margin-right:20px;font-weight:400}
+.satz{background:#fff8dd}
+.satz.ok{border-color:var(--ok);background:#fff}
+.satz.ok::before{content:"✓ ";content:"✓ " / "";color:var(--ok);font-weight:800}
+.satz .luecke{background:var(--offen);border-bottom:2px solid var(--tinte)}
+.satz .luecke.zusatz{background:none;border-bottom:2px dotted var(--leise)}
+/* Mehrfachauswahl: jeder Knopf hat ein Kästchen */
+.mehr .chip{gap:9px}
+.mehr .chip::before{content:"";flex:0 0 18px;height:18px;border:2px solid var(--rand);border-radius:3px;background:#fff;
+  display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1}
+.mehr .chip[aria-pressed=true]::before{content:"✓";content:"✓" / "";border-color:#fff;color:var(--wahl)}
+.fachteil.mitkopf{border-left:6px solid var(--wahl);padding:2px 0 8px 16px;margin:18px 0}
+.fachkopf{font-size:1.2rem;font-weight:800;margin:4px 0 0}
+.fachkopf+div .teilfrage{margin-top:6px}
 
 /* Zeitlineal: grün geplant, lachs gebraucht, Striche alle 5 Minuten */
 .lineal{position:relative;padding-bottom:26px;margin:12px 0 4px}
 .lineal i{display:block;height:20px;min-width:3px}
-.lineal .p{background:#a5c97d}
-.lineal .i{background:#e9a588}
+.lineal .p{background:#7fae55}
+.lineal .i{background:#dd7f5a}
 .lineal .skala{position:absolute;left:0;right:0;bottom:0;height:26px;border-top:2px solid var(--tinte);
   background:repeating-linear-gradient(90deg,var(--tinte) 0 1px,transparent 1px var(--s)) 0 0/100% 5px no-repeat}
 .lineal .skala span{position:absolute;top:6px;font-size:.8rem;line-height:1.2;white-space:nowrap;transform:translateX(-50%)}
@@ -216,8 +240,8 @@ details.beispiele[open] summary::before{content:"−"}
 .lineal .skala span:first-child{transform:none}.lineal .skala span:first-child::before{left:0}
 .lineal .skala span:last-child{transform:translateX(-100%)}.lineal .skala span:last-child::before{left:auto;right:0}
 .legende{display:flex;gap:20px;flex-wrap:wrap;font-size:.95rem;margin:4px 0}
-.legende span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-1px;background:#a5c97d}
-.legende .i::before{background:#e9a588}
+.legende span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-1px;background:#7fae55}
+.legende .i::before{background:#dd7f5a}
 .eintragszeile{display:grid;grid-template-columns:92px 1fr 32px;gap:4px 16px;padding:14px 0;border-top:1px solid var(--linie);align-items:start}
 .eintragszeile .lineal{grid-column:2;padding:0;margin:4px 0}
 .eintragszeile .lineal i{height:10px}
@@ -252,7 +276,10 @@ main>h2{margin-top:32px}
 .protokoll > :last-child{border-bottom:0}
 .marke{display:inline-block;font-size:.88rem;font-weight:700;padding:2px 8px;background:#e8e8e5}
 .marke.warn{background:#ffe08a}
-.marke.ok{background:var(--plan-hell)}
+.marke.ok{background:var(--ok);color:#fff}
+.marke.offen{background:var(--offen)}
+.marke.halb{background:#bcd99b}
+.marke.nein{background:#eeb096}
 .marke.info2{background:var(--blau);color:var(--blau-text)}
 .zmini{display:inline-flex;gap:14px;align-items:center;white-space:nowrap}
 
@@ -1278,8 +1305,8 @@ function auswertung(liste) {
     zeitAnzahl: zeit.length, schnitt,
     angepasst: liste.reduce((n, e) => n + (e.anpassungen || []).length, 0),
     vorsatz: DATEN.erreicht.map(z => fertig.filter(e => e.vorsatzErgebnis === z.wert).length),
-    faecher: Object.entries(liste.reduce((o, e) => { if (e.fach) (o[e.fach] = o[e.fach] || []).push(e); return o; }, {})).map(([fach, l]) => {
-      const z = l.filter(e => e.reflexionErfasst && zeitDiff(e) !== null);
+    faecher: Object.entries(liste.reduce((o, e) => { faecherVon(e).forEach(f => (o[f] = o[f] || []).push(e)); return o; }, {})).map(([fach, l]) => {
+      const z = l.filter(e => e.reflexionErfasst && zeitDiff(e) !== null && faecherVon(e).length === 1);   // bei mehreren Fächern ist die Zeit nicht zuzuordnen
       return { fach, anzahl: l.length, erreicht: l.filter(e => e.erreicht === 1).length, fertig: l.filter(e => e.erreicht).length,
         schnitt: z.length ? Math.round(z.reduce((x, e) => x + zeitDiff(e), 0) / z.length) : null };
     }).sort((x, y) => y.anzahl - x.anzahl),
@@ -1476,11 +1503,11 @@ function startBild() {
 
   const slots = el("div", { class: "slots" }, DATEN.zeitfenster.map(z => {
     const e = amHeute.find(x => x.zeitfenster === z.id);
-    const teil = (art, name, da, text) => el("div", { class: `teil ${art}${da ? " da" : ""}` }, el("span", {}, name), el("span", {}, text));
+    const teil = (art, name, da, text) => el("div", { class: `teil ${art}${da ? " da" : text === "○ offen" ? " offen" : ""}` }, el("span", {}, name), el("span", {}, text));
     const fertig = !!(e && e.reflexionErfasst);
     return el("div", { class: "slot" }, el("b", {}, z.bezeichnung),
-      teil("plan", "Plan", !!e, e ? "gespeichert" : "noch leer"),
-      teil("refl", "Reflexion", fertig, fertig ? "erledigt" : e ? "offen" : "noch leer"));
+      teil("plan", "Plan", !!e, e ? "✓ gespeichert" : "noch leer"),
+      teil("refl", "Reflexion", fertig, fertig ? "✓ erledigt" : e ? "○ offen" : "noch leer"));
   }));
 
   const zuZiel = () => { Zustand.bildschirm = "ziel"; zeichnen(); };
@@ -1649,10 +1676,26 @@ function gruendeWahl(werte, gewaehlt, beiAenderung) {
   });
   return { wert: () => liste, knoten: el("div", { class: "gruende" }, knoepfe) };
 }
+/* Zeigt bei jeder Frage, ob sie erfüllt ist, und listet unten auf, was noch offen ist.
+   punkte(): [[Name, erfüllt, Knoten], …] */
+function standAnzeige(punkte) {
+  const knoten = el("div", { class: "reststand", role: "status" });
+  return { knoten, aktualisieren() {
+    const liste = punkte();
+    liste.forEach(([, ok, k]) => k.querySelectorAll(".feldname,.feldkopf,h3").forEach(t => { t.dataset.stand = ok ? "ok" : "offen"; }));
+    const offen = liste.filter(p => !p[1]);
+    knoten.classList.toggle("ok", !offen.length);
+    knoten.replaceChildren(...(offen.length ? [el("p", {}, "Noch offen"), ...offen.map(([name, , k]) =>
+      el("button", { type: "button", class: "link", onclick: () => k.scrollIntoView({ block: "center", behavior: "smooth" }) }, name))]
+      : [document.createTextNode("✓ Alles ausgefüllt")]));
+  } };
+}
+/* Mehrere Aussagen zu einem Satz verbinden */
+const undSatz = teile => teile.map((w, i) => i && w[0] !== "eigen" ? w[1].replace(/^Ich /, "ich ") : w[1]).join(" und ");
 /* Auswahl aus Bausteinen. werte: [[Knopf, Satzteil, …], …]. eigen: Platzhalter für einen eigenen Baustein. */
 function auswahl({ id, titel, zusatz, werte, max = 1, eigen, alt, beiAenderung }) {
   let liste = Array.isArray(alt && alt.w) ? alt.w.slice() : [], offen = !!(alt && alt.offen);
-  const reihe = el("div", { class: "chips", role: "group", "aria-label": titel });
+  const reihe = el("div", { class: "chips" + (max > 1 ? " mehr" : ""), role: "group", "aria-label": titel });
   const feld = el("input", { type: "text", id, maxlength: "120", class: "eigen", placeholder: eigen || "", "aria-label": titel + " in eigenen Worten", autocomplete: "off" });
   feld.value = (alt && alt.e) || "";
   feld.addEventListener("input", beiAenderung);
@@ -1701,6 +1744,7 @@ function bauFeld(name, id, alt, knoten, satz, beiAenderung, extra) {
     el("div", { class: "b-text" }, extra ? extra : null, text.knoten, el("div", { class: "nur-easy" }, schalter("Zurück zu den Bausteinen"))));
   function aktualisieren() {
     wurzel.classList.toggle("selbst", selbst);
+    ausgabe.classList.toggle("ok", !fehltNoch());
     ausgabe.replaceChildren(...satz().map(t => typeof t === "string" ? document.createTextNode(t) : el("span", { class: "luecke" + (t.zusatz ? " zusatz" : "") })));
     // Zusammengesetzten Satz ins Textfeld übernehmen, solange dort nichts Eigenes steht
     const jetzt = fehltNoch() ? "" : fertigerSatz();
@@ -1731,7 +1775,14 @@ function erfahrungText(fach) {
   if (Math.abs(d) <= DATEN.zeitToleranz) return wo + "hast du die Zeit gut geschätzt.";
   return wo + `hast du im Schnitt ${Math.abs(d)} Minuten ${d > 0 ? "länger" : "weniger lang"} gebraucht.`;
 }
-function zielMitFach(e) { return e.fach && e.fach !== "anderes" ? `${e.fach}: ${e.ziel}` : e.ziel; }
+const FACH_TRENNER = " + ";   // mehrere Fächer in einem Plan: «Deutsch + Mathematik»
+const faecherVon = e => e.fach ? e.fach.split(FACH_TRENNER) : [];
+/* Bei mehreren Fächern nennt der Baukasten die Fächer schon im Satz */
+function zielMitFach(e) {
+  const f = faecherVon(e);
+  if (!f.length || e.fach === "anderes") return e.ziel;
+  return f.length > 1 && e.ziel.startsWith((f[0] === "anderes" ? "Anderes" : f[0]) + ": ") ? e.ziel : `${e.fach}: ${e.ziel}`;
+}
 function wahlText(w) { const x = DATEN.erreicht.find(y => y.wert === w); return x ? x.text : ""; }
 /* Plan mit allen Anpassungen: Original unverändert, Anpassungen blau darunter */
 function anpassungsKnoten(a) {
@@ -1808,35 +1859,88 @@ function zielBild() {
   const entwurf = Entwurf.lies("ziel");
   const letzter = vorsaetzeAus(stand.eintraege)[0] || null;
   const alt = entwurf;
-  const vonFrueher = !!(entwurf.tag && entwurf.tag !== heute && (entwurf.taet || (entwurf.ziel && (entwurf.ziel.text || typeof entwurf.ziel === "string"))));
+  const vonFrueher = !!(entwurf.tag && entwurf.tag !== heute && (entwurf.teile || entwurf.taet || (entwurf.ziel && (entwurf.ziel.text || typeof entwurf.ziel === "string"))));
   const fehler = fehlerFeld();
   const innen = el("div", { class: "innen" });
   const merken = () => {
     fehler.weg();
     // Datum nur merken, wenn es bewusst geändert wurde (Nachtrag)
-    Entwurf.schreib("ziel", { tag: isoDatum(), datum: datumFeld.value === heute ? null : datumFeld.value, zeitfenster: gewaehlt, modus: modus.wert(), fach: fach.stand(), taet: taet.stand(), wo: wo.feld.value,
+    Entwurf.schreib("ziel", { tag: isoDatum(), datum: datumFeld.value === heute ? null : datumFeld.value, zeitfenster: gewaehlt, modus: modus.wert(), fach: fach.stand(), teile: teileStand(),
       wenn: wenn.stand(), wieso: wieso.stand(), ziel: ziel.stand(), weil: weil.stand(), minuten: zeit.wert() });
     auffrischenSaetze();
   };
   const auffrischenSaetze = () => {
-    const t = taet.gewaehlt()[0];
-    wo.feld.placeholder = "z.B. " + ((t && t[2]) || "S. 34, Aufgaben 1 bis 5");
     ziel.aktualisieren(); weil.aktualisieren();
-    const f = fach.gewaehlt()[0];
-    erfahrung.textContent = erfahrungText(f && f[0]);
+    const f = fach.gewaehlt();
+    erfahrung.textContent = erfahrungText(f.length === 1 ? f[0][0] : "");
+    rest.aktualisieren();
   };
   const B = DATEN.bausteine;
-  const fach = auswahl({ id: "z-fach", titel: "", werte: DATEN.faecher.map(f => [f, f]), alt: alt.fach, beiAenderung: merken });
-  const fachBlock = el("div", {}, el("span", { class: "feldname" }, DATEN.texte.fach), fach.knoten);
-  const taet = auswahl({ id: "z-taet", titel: "Was machst du?", werte: B.taetigkeit, eigen: "Ich baue ein Modell", alt: alt.taet, beiAenderung: merken });
-  const wo = kurzFeld("z-wo", "Was genau?", "Seite, Aufgabe oder Thema", "", alt.wo, merken);
-  const wenn = auswahl({ id: "z-wenn", titel: "Fertig bin ich, wenn …", werte: B.fertigWenn, eigen: "ich zwei Seiten geschrieben habe", alt: alt.wenn, beiAenderung: merken });
-  const ziel = bauFeld("ziel", "z-ziel", alt.ziel, [taet.knoten, wo.knoten, wenn.knoten], () => {
-    const t = taet.gewaehlt()[0], w = wenn.gewaehlt()[0];
-    return [t ? t[1] : { luecke: "Tippe an, was du machst." }, wo.wert() ? ": " + wo.wert() : { zusatz: true }, ". Fertig bin ich, wenn ",
-      w ? w[1] : { luecke: "Tippe an, wann du fertig bist." }, "."];
+  const fach = auswahl({ id: "z-fach", titel: "", werte: DATEN.faecher.map(f => [f, f]), max: 99, alt: alt.fach,
+    beiAenderung: () => { zeichneTeile(); merken(); } });
+  const fachBlock = el("div", {}, el("span", { class: "feldname" }, DATEN.texte.fach, el("small", { class: "zusatz" }, " mehrere möglich")), fach.knoten);
+  /* Pro Fach ein Teil: Was machst du? (mehreres möglich), dazu je ein Feld «Was genau?» */
+  const teile = new Map(), teileHuelle = el("div", {});
+  let teilNr = 0, sichtbar = [];
+  const altTeile = alt.teile || (alt.taet ? { "": { taet: alt.taet, wo: { [(alt.taet.w || [])[0] || "eigen"]: alt.wo } } } : {});
+  function neuerTeil(altT) {
+    const nr = ++teilNr, felder = new Map(), huelle = el("div", {}), kopf = el("p", { class: "fachkopf" });
+    const taet = auswahl({ id: "z-taet" + nr, titel: "Was machst du?", zusatz: "mehreres möglich", werte: B.taetigkeit, max: 99, eigen: "Ich baue ein Modell",
+      alt: altT && altT.taet, beiAenderung: () => { zeichneWo(); merken(); } });
+    const wo = Object.assign({}, altT && altT.wo);
+    function zeichneWo() {
+      const w = taet.gewaehlt();
+      w.forEach(t => {
+        if (felder.has(t[0])) return;
+        const f = kurzFeld(`z-wo${nr}-${felder.size}`, "Was genau?", "", "z.B. " + (t[2] || "S. 34, Aufgaben 1 bis 5"), wo[t[0]], () => { wo[t[0]] = f.feld.value; merken(); });
+        felder.set(t[0], f);
+      });
+      const neu = w.map(t => felder.get(t[0]).knoten);
+      w.forEach(t => felder.get(t[0]).knoten.querySelector("label").replaceChildren("Was genau?",
+        el("small", {}, w.length > 1 ? ` ${t[0] === "eigen" ? "anderes" : t[0]}` : " Seite, Aufgabe oder Thema")));
+      if (neu.length !== huelle.children.length || neu.some((k, i) => k !== huelle.children[i])) huelle.replaceChildren(...neu);
+    }
+    zeichneWo();
+    return { taet, kopf, knoten: el("div", { class: "fachteil" }, kopf, taet.knoten, huelle),
+      wo: t => felder.get(t[0]), stand: () => taet.stand() ? { taet: taet.stand(), wo } : null };
+  }
+  function zeichneTeile() {
+    const namen = fach.gewaehlt().map(f => f[0]), neu = namen.length ? namen : [""];
+    // Wird das einzige Fach gewechselt, bleibt das Angetippte stehen
+    const alleine = sichtbar.length === 1 && !neu.includes(sichtbar[0]) ? sichtbar[0] : null;
+    if (alleine !== null && teile.has(alleine)) {
+      const ziel = neu.find(n => !teile.has(n) || !teile.get(n).stand());
+      if (ziel !== undefined) { teile.set(ziel, teile.get(alleine)); teile.delete(alleine); }
+    } else if (!namen.length && sichtbar.length > 1) teile.delete("");
+    neu.forEach(n => { if (!teile.has(n)) teile.set(n, neuerTeil(altTeile[n])); delete altTeile[n]; });
+    sichtbar = neu;
+    neu.forEach(n => {
+      const t = teile.get(n), viele = neu.length > 1;
+      t.kopf.textContent = n; t.kopf.classList.toggle("verborgen", !viele); t.knoten.classList.toggle("mitkopf", viele);
+    });
+    teileHuelle.replaceChildren(...neu.map(n => teile.get(n).knoten));
+  }
+  if (alt.taet && !alt.teile && alt.fach && alt.fach.w && alt.fach.w[0]) { altTeile[alt.fach.w[0]] = altTeile[""]; delete altTeile[""]; }
+  zeichneTeile();
+  const teileStand = () => { const o = {}; sichtbar.forEach(n => { const st = teile.get(n).stand(); if (st) o[n] = st; }); return Object.keys(o).length ? o : null; };
+  const leeresWo = () => { for (const n of sichtbar) for (const t of teile.get(n).taet.gewaehlt()) if (!teile.get(n).wo(t).wert()) return teile.get(n).wo(t).feld; return null; };
+  const wenn = auswahl({ id: "z-wenn", titel: "Fertig bin ich, wenn …", werte: B.fertigWenn, max: 99, eigen: "ich zwei Seiten geschrieben habe", alt: alt.wenn, beiAenderung: merken });
+  const ziel = bauFeld("ziel", "z-ziel", alt.ziel, [teileHuelle, wenn.knoten], () => {
+    const w = wenn.gewaehlt(), viele = sichtbar.length > 1, satz = [];
+    sichtbar.forEach((n, i) => {
+      const t = teile.get(n), g = t.taet.gewaehlt();
+      if (i) satz.push(" ");
+      if (viele) satz.push((n === "anderes" ? "Anderes" : n) + ": ");
+      if (!g.length) satz.push({ luecke: viele ? `Tippe an, was du bei «${n}» machst.` : "Tippe an, was du machst." });
+      g.forEach((x, j) => {
+        const genau = t.wo(x).wert();
+        satz.push((j ? ". " : "") + x[1], genau ? (viele ? ` (${genau})` : ": " + genau) : { zusatz: true });
+      });
+      satz.push(".");
+    });
+    return satz.concat(" Fertig bin ich, wenn ", w.length ? w.map(x => x[1]).join(" und ") : { luecke: "Tippe an, wann du fertig bist." }, ".");
   }, merken);
-  const wieso = auswahl({ id: "z-wieso", titel: "", werte: B.wieso, max: 2, eigen: "ich es für den Vortrag brauche", alt: alt.wieso, beiAenderung: merken });
+  const wieso = auswahl({ id: "z-wieso", titel: "", werte: B.wieso, max: 99, eigen: "ich es für den Vortrag brauche", alt: alt.wieso, beiAenderung: merken });
   const weil = bauFeld("weil", "z-weil", alt.weil, [wieso.knoten], () => {
     const w = wieso.gewaehlt();
     return ["Ich arbeite daran, weil ", w.length ? weilSatz(w) : { luecke: "Tippe an, wieso du daran arbeitest." }, "."];
@@ -1844,6 +1948,8 @@ function zielBild() {
   const erfahrung = el("p", { class: "erfahrung", id: "z-erfahrung" });
   const zeit = minutenFeld("z-min", "Ich denke, ich brauche so viele Minuten:", alt.minuten, merken, DATEN.infoZeit.plan);
   const modus = modusWahl(innen, alt.modus, merken);
+  const rest = standAnzeige(() => [["Fach", !!fach.gewaehlt().length, fachBlock], ["Was ich plane", !ziel.fehler(), ziel.knoten],
+    ["Wieso", !weil.fehler(), weil.knoten], ["Zeit", !zeit.fehler(), zeit.knoten]]);
   datumFeld.addEventListener("change", merken);
   wahlen.forEach(w => w.b.addEventListener("click", merken));
   function speichern() {
@@ -1872,7 +1978,7 @@ function zielBild() {
         }
         stand.eintraege.push({
           id: neueId(), datum: tag, zeitfenster: fenster, ziel: text,
-          fach: fach.gewaehlt()[0][0], vorsatz: letzter ? letzter.aendern : "",
+          fach: fach.gewaehlt().map(f => f[0]).join(FACH_TRENNER), vorsatz: letzter ? letzter.aendern : "",
           weil: weil.wert(), planMinuten: zeit.wert(), planModus: modus.wert(), anpassungen: [],
           zielErfasst: new Date().toISOString(),
           zufrieden: null, aendern: "", bemerkungen: "", reflexionErfasst: null
@@ -1883,11 +1989,11 @@ function zielBild() {
         Zustand.bildschirm = "start";
         zeichnen();
       };
-    const ungenau = ziel.amText() ? wirktUngenau(text) : !wo.wert();
+    const ungenau = ziel.amText() ? wirktUngenau(text) : !!leeresWo();
     if (!ungenau) return los();
     frage(el("div", {}, el("p", {}, el("strong", {}, "Geht es noch genauer?")),
       el("p", {}, "Welche Seite, Aufgabe oder welches Thema?" + (ziel.amText() ? " Woran merkst du, dass du fertig bist?" : ""))),
-      () => { const f = ziel.amText() ? $("#z-ziel") : wo.feld; f.scrollIntoView({ block: "center" }); f.focus(); }, "Genauer machen", "Trotzdem speichern", los);
+      () => { const f = ziel.amText() ? $("#z-ziel") : leeresWo(); f.scrollIntoView({ block: "center" }); f.focus(); }, "Genauer machen", "Trotzdem speichern", los);
   }
 
   innen.append(modus.knoten,
@@ -1895,7 +2001,7 @@ function zielBild() {
       el("div", {}, el("label", { class: "feldname", for: "z-datum" }, "Datum"), datumFeld),
       el("div", {}, el("span", { class: "feldname" }, "Zeitfenster"), el("div", { class: "wahlen" }, wahlen.map(w => w.b)))),
     vollHinweis, nachtragHinweis,
-    fachBlock, ziel.knoten, weil.knoten, zeit.knoten, erfahrung, fehler,
+    fachBlock, ziel.knoten, weil.knoten, zeit.knoten, erfahrung, rest.knoten, fehler,
     el("div", { class: "zeile abstand" },
       el("button", { class: "primaer gross", onclick: speichern }, "Plan speichern"),
       el("button", { onclick: zurStart }, "Zurück")));
@@ -1920,21 +2026,22 @@ function anpassenBild() {
     fehler.weg();
     Entwurf.schreib("anpassen", { id: e.id, modus: modus.wert(), was: was.stand(), genau: genau.feld.value, wieso: wieso.stand(),
       text: text.stand(), grund: grund.stand(), minuten: zeit.wert() });
-    text.aktualisieren(); grund.aktualisieren();
+    text.aktualisieren(); grund.aktualisieren(); rest.aktualisieren();
   };
-  const was = auswahl({ id: "a-was", titel: "Was ändert sich?", werte: B.aenderung, eigen: "Ich arbeite neu in einer Gruppe", alt: alt.was, beiAenderung: merken });
+  const was = auswahl({ id: "a-was", titel: "Was ändert sich?", zusatz: "mehreres möglich", werte: B.aenderung, max: 99, eigen: "Ich arbeite neu in einer Gruppe", alt: alt.was, beiAenderung: merken });
   const genau = kurzFeld("a-genau", "Was genau?", "", "z.B. nur noch Aufgaben 1 bis 3", alt.genau, merken);
   const text = bauFeld("anpassung", "a-text", alt.text, [was.knoten, genau.knoten], () => {
-    const w = was.gewaehlt()[0];
-    return [w ? w[1] : { luecke: "Tippe an, was sich ändert." }, genau.wert() ? ": " + genau.wert() : { zusatz: true }, "."];
+    const w = was.gewaehlt();
+    return [w.length ? undSatz(w) : { luecke: "Tippe an, was sich ändert." }, genau.wert() ? ": " + genau.wert() : { zusatz: true }, "."];
   }, merken);
-  const wieso = auswahl({ id: "a-wieso", titel: "", werte: B.aenderungWieso, max: 2, eigen: "ich krank war", alt: alt.wieso, beiAenderung: merken });
+  const wieso = auswahl({ id: "a-wieso", titel: "", werte: B.aenderungWieso, max: 99, eigen: "ich krank war", alt: alt.wieso, beiAenderung: merken });
   const grund = bauFeld("anpassungGrund", "a-grund", alt.grund, [wieso.knoten], () => {
     const w = wieso.gewaehlt();
     return ["Ich ändere den Plan, weil ", w.length ? weilSatz(w) : { luecke: "Tippe an, wieso du den Plan änderst." }, "."];
   }, merken);
   const zeit = minutenFeld("a-min", "So viele Minuten brauche ich insgesamt:", "minuten" in alt ? alt.minuten : planMinutenAktuell(e), merken);
   const modus = modusWahl(innen, alt.modus || e.planModus, merken);
+  const rest = standAnzeige(() => [["Was sich ändert", !text.fehler(), text.knoten], ["Wieso", !grund.fehler(), grund.knoten], ["Zeit", !zeit.fehler(), zeit.knoten]]);
   function speichern() {
     for (const teil of [text, grund, zeit]) {
       const mangel = teil.fehler();
@@ -1953,11 +2060,11 @@ function anpassenBild() {
   }
   innen.append(
     el("span", { class: "feldname" }, "Dein Plan bisher"), planAnzeige(e),
-    modus.knoten, text.knoten, grund.knoten, zeit.knoten, fehler,
+    modus.knoten, text.knoten, grund.knoten, zeit.knoten, rest.knoten, fehler,
     el("div", { class: "zeile abstand" },
       el("button", { class: "primaer gross", onclick: speichern }, "Anpassung speichern"),
       el("button", { onclick: zurStart }, "Zurück")));
-  text.aktualisieren(); grund.aktualisieren();
+  text.aktualisieren(); grund.aktualisieren(); rest.aktualisieren();
   zeige(el("div", { class: "karte ohne-polster" }, innen));
 }
 
@@ -1998,7 +2105,7 @@ function reflexionBild() {
 
   // --- Vorsatz vom letzten Mal
   const vorsatzBlock = e.vorsatz ? el("div", { class: "vorsatz" }, el("p", {}, "Dein Vorsatz war"), el("strong", {}, e.vorsatz),
-    el("p", { style: "margin-top:10px" }, "Hat es geklappt?"), leiste(DATEN.erreicht, vorsatzErgebnis, w => { vorsatzErgebnis = w; }, "data-vorsatz")) : null;
+    el("p", { class: "feldkopf", style: "margin-top:10px" }, "Hat es geklappt?"), leiste(DATEN.erreicht, vorsatzErgebnis, w => { vorsatzErgebnis = w; }, "data-vorsatz")) : null;
 
   // --- Zeit: ein Tippen genügt meistens
   const plan = planMinutenAktuell(e), seit = Math.round((Date.now() - new Date(e.zielErfasst).getTime()) / 60000);
@@ -2012,17 +2119,17 @@ function reflexionBild() {
 
   // --- Gelungen
   const wahl = (id, titel, w, max, eigen, alt, zusatz) => auswahl({ id, titel, zusatz, werte: w, max, eigen, alt, beiAenderung: () => merken() });
-  const gWas = wahl("r-gwas", "Was ist gelungen?", B.gelungenWas, 1, "Ich habe allen geholfen", bau.gWas);
+  const gWas = wahl("r-gwas", "Was ist gelungen?", B.gelungenWas, 99, "Ich habe allen geholfen", bau.gWas, "mehreres möglich");
   const gGrund = wahl("r-ggrund", "Wieso?", G.gelungen, 2, "ich gut geschlafen habe", bau.gGrund, "höchstens zwei Gründe");
   const gHart = gruendeWahl(G.gelungen.map(x => x[0]).concat(G.anderer), bau.gHart, () => merken());
   const hartKopf = k => el("div", { class: "nur-hard" }, el("p", { class: "teilfrage" }, "Tippe die Gründe an, die zutreffen."), k.knoten);
   const gelungen = bauFeld("gelungen", "r-gelungen", bau.g, [gWas.knoten, gGrund.knoten], () => {
-    const w = gWas.gewaehlt()[0], g = gGrund.gewaehlt();
-    return [w ? w[1] : { luecke: "Tippe an, was dir gelungen ist." }, ", weil ", g.length ? weilSatz(g) : { luecke: "Tippe an, wieso es gelungen ist." }, "."];
+    const w = gWas.gewaehlt(), g = gGrund.gewaehlt();
+    return [w.length ? undSatz(w) : { luecke: "Tippe an, was dir gelungen ist." }, ", weil ", g.length ? weilSatz(g) : { luecke: "Tippe an, wieso es gelungen ist." }, "."];
   }, () => merken(), hartKopf(gHart));
 
   // --- Nicht gelungen: Grund, dann eine kurze Nachfrage
-  const nWas = wahl("r-nwas", "Was ist nicht gelungen?", B.nichtGelungenWas, 1, "Ich habe den Vortrag nicht geübt", bau.nWas);
+  const nWas = wahl("r-nwas", "Was ist nicht gelungen?", B.nichtGelungenWas, 99, "Ich habe den Vortrag nicht geübt", bau.nWas, "mehreres möglich");
   const nWo = kurzFeld("r-nwo", "Wo genau?", "freiwillig", "z.B. Aufgabe 5", bau.nWo, () => merken());
   const nGrund = wahl("r-ngrund", "Wieso?", G.nichtGelungen.map(x => [x.grund]), 2, "ich früher gehen musste", bau.nGrund, "höchstens zwei Gründe");
   const nachfragen = Object.fromEntries(G.nichtGelungen.map((x, i) => [x.grund,
@@ -2030,8 +2137,8 @@ function reflexionBild() {
   const nachKnoten = Object.fromEntries(Object.entries(nachfragen).map(([g, a]) => [g, el("div", { class: "nachfrage", "data-grund": g }, a.knoten)]));
   const nHart = gruendeWahl(G.nichtGelungen.map(x => x.grund).concat(G.anderer), bau.nHart, () => merken());
   const nicht = bauFeld("nichtGelungen", "r-nicht", bau.n, [nWas.knoten, nWo.knoten, nGrund.knoten, Object.values(nachKnoten)], () => {
-    const w = nWas.gewaehlt()[0], g = nGrund.gewaehlt();
-    const teile = [w ? w[1] : { luecke: "Tippe an, was nicht gelungen ist." }, nWo.wert() ? ` (${nWo.wert()})` : { zusatz: true }, ", weil "];
+    const w = nWas.gewaehlt(), g = nGrund.gewaehlt();
+    const teile = [w.length ? undSatz(w) : { luecke: "Tippe an, was nicht gelungen ist." }, nWo.wert() ? ` (${nWo.wert()})` : { zusatz: true }, ", weil "];
     if (!g.length) teile.push({ luecke: "Tippe an, wieso es nicht gelungen ist." });
     g.forEach((x, i) => {
       if (i) teile.push(" und weil ");
@@ -2074,6 +2181,10 @@ function reflexionBild() {
   bemerk.addEventListener("input", () => merken());
   const modus = modusWahl(innen, alt.reflModus || e.planModus, () => merken());
   const erreichtBlock = el("div", {}, el("span", { class: "feldname" }, DATEN.texte.erreicht), leiste(DATEN.erreicht, erreicht, w => { erreicht = w; }, "data-erreicht"));
+  const blockOk = (art, feld) => !(modusHart() && !grundWahl[art]().length) && !feld.fehler();
+  const reststand = standAnzeige(() => [vorsatzBlock && ["Vorsatz", !!vorsatzErgebnis, vorsatzBlock], ["Zeit", !zeit.fehler(), zeit.knoten],
+    ["Ziel erreicht?", !!erreicht, erreichtBlock], gAktiv() && ["Gelungen", blockOk("g", gelungen), gBlock], nAktiv() && ["Nicht gelungen", blockOk("n", nicht), nBlock],
+    erreicht && ["Zufrieden?", !!zufrieden, zufriedenBlock], erreicht && ["Was ich ändere", !aendern.fehler(), aendern.knoten]].filter(Boolean));
   const rest = el("div", { class: "block" }, zufriedenBlock, aendern.knoten,
     klappe(DATEN.texte.bemerkungen + " (freiwillig)", alt.bemerkungen, bemerk));
 
@@ -2092,6 +2203,7 @@ function reflexionBild() {
     Object.entries(nachKnoten).forEach(([k, n]) => n.classList.toggle("verborgen", !g.includes(k)));
     vors.neueWerte(vorschlaege());
     [gelungen, nicht, aendern].forEach(x => x.aktualisieren());
+    reststand.aktualisieren();
   }
 
   function weiter() {
@@ -2117,7 +2229,7 @@ function reflexionBild() {
   innen.append(...[
     el("p", { class: "gedaempft", style: "margin-top:12px" }, `${datumLang(e.datum)}, ${zfName(e.zeitfenster)}`),
     planAnzeige(e), modus.knoten, vorsatzBlock, zeit.knoten, vergleich, zeitKlappe, erreichtBlock,
-    gBlock, gAn, nBlock, nAn, rest, fehler,
+    gBlock, gAn, nBlock, nAn, rest, reststand.knoten, fehler,
     el("div", { class: "zeile abstand" },
       el("button", { class: "primaer gross", onclick: weiter }, "Weiter zur Schlussseite"),
       el("button", { onclick: zurStart }, "Zurück"))].filter(Boolean));
@@ -2250,6 +2362,13 @@ function fachTabelle(a) {
     el("tbody", {}, a.faecher.map(f => el("tr", {}, el("td", {}, f.fach), el("td", {}, f.anzahl), el("td", {}, f.fertig ? `${f.erreicht} von ${f.fertig}` : "-"),
       el("td", {}, f.schnitt === null ? "-" : diffText(f.schnitt)))))))];
 }
+/* Offen oder erfüllt, überall gleich gezeigt */
+function standMarke(e) {
+  if (!e.reflexionErfasst) return el("span", { class: "marke offen" }, "○ Reflexion offen");
+  if (!e.erreicht) return el("span", { class: "marke" }, "Reflexion erledigt");
+  return el("span", { class: "marke " + { 1: "ok", 2: "halb", 3: "nein" }[e.erreicht] },
+    { 1: "✓ Ziel erreicht", 2: "½ Ziel teilweise erreicht", 3: "✕ Ziel nicht erreicht" }[e.erreicht]);
+}
 /* ---------- Übersicht: für Lernende und Lehrperson gleich ---------- */
 function zeitSatz(a, du) {
   if (a.schnitt === null) return "Noch keine Zeiten zum Vergleichen.";
@@ -2286,7 +2405,7 @@ function uebersichtKarte(liste, du) {
       e.zufrieden ? svgKnoten(smileySvg(e.zufrieden, 28)) : el("span", {}),
       planMinutenAktuell(e) || e.istMinuten ? lineal(planMinutenAktuell(e), e.istMinuten, masse, false) : null,
       el("span", { class: "daten" }, [planMinutenAktuell(e) ? `${planMinutenAktuell(e)} Min. geplant` : "", e.istMinuten ? `${e.istMinuten} Min. gebraucht` : "",
-        e.reflexionErfasst ? (e.erreicht ? `Ziel erreicht: ${DATEN.erreicht.find(x => x.wert === e.erreicht).text}` : "") : "Reflexion offen"].filter(Boolean).join(", ")))));
+        ].filter(Boolean).join(", "), " ", standMarke(e)))));
 }
 
 /* ---------- Meine Einträge ---------- */
@@ -2681,7 +2800,7 @@ function geraetTab() {
     el("tr", {},
       el("td", {}, datumCH(e.datum)),
       el("td", {}, zfName(e.zeitfenster)),
-      el("td", {}, e.reflexionErfasst ? "erledigt" : "Reflexion offen"),
+      el("td", {}, standMarke(e)),
       el("td", { class: "gedaempft" }, kuerzen(e.ziel, 60)),
       el("td", {}, el("button", { class: "klein", onclick: () => frage(
         `Eintrag vom ${datumCH(e.datum)} (${zfName(e.zeitfenster)}) auf diesem Gerät endgültig löschen?`,

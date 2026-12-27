@@ -1,7 +1,7 @@
 /* Offline-Speicher für die Lernraum-App.
    Speichert nur die App-Dateien selbst. Einträge der Lernenden liegen im
    Browserspeicher des iPads und werden nie über das Netz übertragen. */
-const CACHE = "lernraum-app-v2";
+const CACHE = "lernraum-app-v3";
 const DATEIEN = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", ev => {

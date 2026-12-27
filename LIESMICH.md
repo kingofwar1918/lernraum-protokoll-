@@ -27,13 +27,14 @@ Ab dann immer das Symbol auf dem Home-Bildschirm benutzen. Die App funktioniert 
 
 ## 3. Ablauf für Lernende
 
-1. **Plan:** Easy Mode (Satzanfänge, Beispiele) oder Hard Mode (gleiche Fragen ohne Hilfe) wählen. Ziel, Wieso und geschätzte Minuten eintragen.
-2. **Planung anpassen** (freiwillig, am selben Tag, bis die Reflexion abgeschlossen ist): Der erste Plan bleibt stehen, die Anpassung erscheint blau mit Uhrzeit und Begründung.
-3. **Reflexion:** gebrauchte Minuten, Ziel erreicht?, Gründe antippen und in einem eigenen Satz erklären, Vorsatz.
-4. **Schlussseite:** alles nochmals lesen, Selbstkontrolle, abschliessen. Danach ist der Eintrag gesperrt und die Übersicht erscheint.
+1. **Plan:** Fach antippen. Easy Mode setzt die Sätze aus Bausteinen zusammen, im Hard Mode schreibt man sie selbst. Der letzte Vorsatz und die Erfahrung beim Zeitschätzen werden angezeigt. Bei ungenauen Plänen fragt die App nach, sperrt aber nie.
+2. **Planung anpassen** (freiwillig, am selben Tag, bis die Reflexion abgeschlossen ist): Der erste Plan bleibt stehen, die Anpassung erscheint blau.
+3. **Reflexion:** Vorsatz geklappt?, gebrauchte Minuten, Ziel erreicht?, was gelungen oder nicht gelungen ist und wieso, Zufriedenheit, neuer Vorsatz.
+4. **Schlussseite:** nochmals lesen, Selbstkontrolle, abschliessen. Danach ist der Eintrag gesperrt und die Übersicht erscheint.
 5. **Abgabe:** «Word-Datei erstellen» und die Datei über Teams, OneDrive oder Mail abgeben.
 
-Texte, Satzanfänge, Gründe und Checkliste stehen oben in `index.html` im Block `DATEN`.
+Fächer, Bausteine, Gründe, Vorsätze und Beispiele der Infoknöpfe stehen oben in `index.html` im Block `DATEN`.
+Schrift: Atkinson Hyperlegible Next, SIL Open Font License 1.1, eingebettet und angepasst (Null ohne Schrägstrich).
 
 ## 4. Für Lehrpersonen
 
